@@ -97,7 +97,6 @@ public class HoaDonDAO {
             throw new RuntimeException("Lỗi đếm số lượng hóa đơn", e);
         }
     }
-
     public double[] layThongKeKpi() {
         String sql = """
                 SELECT
@@ -367,7 +366,6 @@ public class HoaDonDAO {
             throw new RuntimeException("Lỗi cập nhật thanh toán hóa đơn", e);
         }
     }
-
     public boolean xoa(String maHoaDon) {
         String sqlCT = "DELETE FROM chi_tiet_hoa_don WHERE ma_hoa_don = ?";
         String sqlHD = "DELETE FROM hoa_don WHERE ma_hoa_don = ?";

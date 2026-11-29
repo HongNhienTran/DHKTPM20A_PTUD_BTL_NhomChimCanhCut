@@ -1097,7 +1097,13 @@ public class LeTanManHinhLapHoaDonThanhToan extends JPanel {
                 return;
             }
         }
-
+        // Chuyển khoản: hiện QR SePay, chỉ tiếp tục khi đã nhận tiền
+        if (pt == PhuongThucThanhToan.CHUYEN_KHOAN) {
+            Window cuaSoCha = SwingUtilities.getWindowAncestor(this);
+            if (!LeTanQRThanhToanDialog.hienThi(cuaSoCha, phaiThu)) {
+                return;
+            }
+        }
         String ghiChu = txtGhiChuThanhToan.getText() != null ? txtGhiChuThanhToan.getText().trim() : "";
 
         try {
