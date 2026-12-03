@@ -92,7 +92,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-
+import java.awt.event.HierarchyEvent;
+import javax.swing.DefaultListModel;
+import javax.swing.ListCellRenderer;
 /**
  * Màn hình tạo đơn bán hàng lẻ & phụ tùng dành riêng cho Lễ tân (POS Bán Hàng).
  * Thiết kế giao diện hiện đại, chuyên nghiệp, hỗ trợ:
@@ -192,7 +194,14 @@ public class LeTanManHinhBanHang extends JPanel {
     private JTextArea txtGhiChu;
 
     private boolean dangCapNhatDuLieu = false;
-
+    private final DefaultListModel<SanPham> moHinhGoiY = new DefaultListModel<>();
+    private final JList<SanPham> dsGoiY = new JList<>(moHinhGoiY);
+    private final JScrollPane cuonGoiY = new JScrollPane(dsGoiY);
+    // Nhận diện máy quét
+    private static final long KHOANG_CACH_PHIM_TOI_DA_MS = 50;
+    private static final int DO_DAI_MA_VACH_TOI_THIEU = 4;
+    private final StringBuilder boDemMaQuet = new StringBuilder();
+    private long thoiDiemPhimCuoi = 0;
     public LeTanManHinhBanHang() {
         this(null);
     }
@@ -209,7 +218,13 @@ public class LeTanManHinhBanHang extends JPanel {
         khoiTaoGiaoDien();
         caiDatPhimTat();
         chuyenSangDonTam(0);
+        addHierarchyListener(e -> {
+            if ((e.getChangeFlags() & HierarchyEvent.SHOWING_CHANGED) != 0 && isShowing()) {
+                SwingUtilities.invokeLater(() -> txtTimKiemSP.requestFocusInWindow());
+            }
+        });
     }
+
 
     private void khoiTaoDuLieuBanDau() {
         // Mặc định tạo đơn hàng số 1 đầu tiên
@@ -285,6 +300,7 @@ public class LeTanManHinhBanHang extends JPanel {
 
         popupGoiYSP = new JPopupMenu();
         popupGoiYSP.setFocusable(false);
+        caiDatDanhSachGoiY();
 
         btnXoaTimSP = new JButton("✕");
         btnXoaTimSP.setFont(new Font("Segoe UI", Font.BOLD, 12));
@@ -327,11 +343,40 @@ public class LeTanManHinhBanHang extends JPanel {
 
         txtTimKiemSP.addKeyListener(new KeyAdapter() {
             @Override
+            public void keyTyped(KeyEvent e) {
+                char c = e.getKeyChar();
+                if (Character.isISOControl(c)) return;
+
+                if (e.getWhen() - thoiDiemPhimCuoi > KHOANG_CACH_PHIM_TOI_DA_MS) {
+                    boDemMaQuet.setLength(0);
+                }
+                boDemMaQuet.append(c);
+                thoiDiemPhimCuoi = e.getWhen();
+            }
+
+            @Override
             public void keyPressed(KeyEvent e) {
                 if (e.getKeyCode() == KeyEvent.VK_ENTER) {
-                    xuLyChonSanPhamBangEnter();
+                    boolean goNhanh = boDemMaQuet.length() >= DO_DAI_MA_VACH_TOI_THIEU
+                            && e.getWhen() - thoiDiemPhimCuoi <= KHOANG_CACH_PHIM_TOI_DA_MS;
+                    String ma = goNhanh ? boDemMaQuet.toString().trim() : layTuKhoaTimSanPham();
+                    boDemMaQuet.setLength(0);
+
+                    // Dãy 8-14 chữ số cũng coi là mã vạch (phòng máy quét Bluetooth gửi chậm)
+                    if (goNhanh || ma.matches("\\d{8,14}")) {
+                        xuLyQuetMaVach(ma);
+                    } else {
+                        xuLyChonSanPhamBangEnter(); // Gõ tay: giữ nguyên chức năng cũ
+                    }
                 } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    boDemMaQuet.setLength(0);
                     xoaTuKhoaTimSanPham(true);
+                } else if (e.getKeyCode() == KeyEvent.VK_DOWN) {
+                    diChuyenGoiY(1);
+                    e.consume();
+                } else if (e.getKeyCode() == KeyEvent.VK_UP) {
+                    diChuyenGoiY(-1);
+                    e.consume();
                 }
             }
         });
@@ -523,6 +568,7 @@ public class LeTanManHinhBanHang extends JPanel {
         };
 
         bangGioHang = new JTable(moHinhBangGioHang);
+        bangGioHang.setFocusable(false);
         bangGioHang.setRowHeight(40);
         bangGioHang.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         bangGioHang.setForeground(MAU_CHU_CHINH);
@@ -1690,63 +1736,46 @@ public class LeTanManHinhBanHang extends JPanel {
     private void thucHienTimKiemSanPhamTuongDoi() {
         String tuKhoa = layTuKhoaTimSanPham();
 
-        // Khi ngăn kéo menu sản phẩm đang mở: lọc trực tiếp lên lưới menu phía dưới
+        // Ẩn trước để popup tính lại đúng kích thước
+        popupGoiYSP.setVisible(false);
+        moHinhGoiY.clear();
+
         if (dangMoRongNganKeo) {
-            if (popupGoiYSP != null) {
-                popupGoiYSP.setVisible(false);
-            }
             trangHienTai = 1;
             napDanhSachPhuTungVaoNganKeo();
             return;
         }
+        if (tuKhoa.isEmpty()) return;
 
-        if (tuKhoa.isEmpty()) {
-            popupGoiYSP.setVisible(false);
-            return;
+        for (SanPham sp : sanPhamBUS.timKiemNhanh(tuKhoa, 10)) {
+            moHinhGoiY.addElement(sp);
         }
 
+        JComponent khung = (JComponent) txtTimKiemSP.getParent();
         popupGoiYSP.removeAll();
-        List<SanPham> ds = sanPhamBUS.timKiemNhanh(tuKhoa, 10);
-        int dem = 0;
-        for (SanPham sp : ds) {
-            String tenDM = (sp.getDanhMucSanPham() != null && sp.getDanhMucSanPham().getTenDanhMuc() != null)
-                    ? sp.getDanhMucSanPham().getTenDanhMuc() : "";
-            String nhan = String.format("[%s] %s%s  |  Giá: %s đ  |  Tồn: %d %s",
-                    sp.getMaSanPham(),
-                    sp.getTenSanPham(),
-                    tenDM.isEmpty() ? "" : " (" + tenDM + ")",
-                    dinhDangTien.format(Math.round(sp.getDonGiaBan())),
-                    sp.getSoLuongTon(),
-                    sp.getDonViTinh() != null ? sp.getDonViTinh() : "");
-            JMenuItem item = new JMenuItem(nhan);
-            item.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            item.setPreferredSize(new Dimension(Math.max(460, txtTimKiemSP.getWidth() + 30), 30));
-            item.addActionListener(e -> {
-                themSanPhamVaoDonHienTai(sp);
-                xoaTuKhoaTimSanPham(true);
-            });
-            popupGoiYSP.add(item);
-            dem++;
+
+        if (moHinhGoiY.isEmpty()) {
+            JLabel trong = new JLabel("Không tìm thấy sản phẩm phù hợp với \"" + tuKhoa + "\"");
+            trong.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+            trong.setForeground(MAU_CHU_PHU);
+            trong.setBorder(new EmptyBorder(12, 14, 12, 14));
+            popupGoiYSP.add(trong);
+        } else {
+            int cao = Math.min(moHinhGoiY.getSize(), 6) * 56;
+            cuonGoiY.setPreferredSize(new Dimension(khung.getWidth() - 2, cao));
+            popupGoiYSP.add(cuonGoiY);
+            dsGoiY.setSelectedIndex(0);
+            dsGoiY.ensureIndexIsVisible(0);
         }
 
-        if (dem > 0) {
-            popupGoiYSP.show(txtTimKiemSP, 0, txtTimKiemSP.getHeight() + 6);
-        } else {
-            JMenuItem itemTrong = new JMenuItem("Không tìm thấy sản phẩm phù hợp với \"" + tuKhoa + "\"");
-            itemTrong.setEnabled(false);
-            itemTrong.setFont(new Font("Segoe UI", Font.ITALIC, 12));
-            popupGoiYSP.add(itemTrong);
-            popupGoiYSP.show(txtTimKiemSP, 0, txtTimKiemSP.getHeight() + 6);
-        }
+        popupGoiYSP.show(khung, 0, khung.getHeight() + 4);
     }
 
     private void xuLyChonSanPhamBangEnter() {
         String tuKhoa = layTuKhoaTimSanPham();
-        if (tuKhoa.isEmpty()) {
-            return;
-        }
+        if (tuKhoa.isEmpty()) return;
 
-        // 1. Kiểm tra khớp chính xác mã sản phẩm
+        // Khớp chính xác mã sản phẩm
         SanPham spChinhXac = sanPhamBUS.timTheoMa(tuKhoa);
         if (spChinhXac != null) {
             themSanPhamVaoDonHienTai(spChinhXac);
@@ -1754,19 +1783,145 @@ public class LeTanManHinhBanHang extends JPanel {
             return;
         }
 
-        // 2. Nếu ngăn kéo menu đang mở, chọn sản phẩm đầu tiên đang lọc trên menu
-        if (dangMoRongNganKeo && !dsSanPhamNganKeoHienTai.isEmpty()) {
-            themSanPhamVaoDonHienTai(dsSanPhamNganKeoHienTai.get(0));
+        // Menu dưới đang mở: chọn sản phẩm đầu tiên
+        if (dangMoRongNganKeo) {
+            if (!dsSanPhamNganKeoHienTai.isEmpty()) {
+                themSanPhamVaoDonHienTai(dsSanPhamNganKeoHienTai.get(0));
+            }
             return;
         }
 
-        // 3. Nếu khớp dòng gợi ý đầu tiên trong popup
-        if (popupGoiYSP.getComponentCount() > 0) {
-            Component c = popupGoiYSP.getComponent(0);
-            if (c instanceof JMenuItem item && item.isEnabled()) {
-                item.doClick();
-            }
+        // Nhấn Enter quá nhanh thì tìm ngay, không chờ timer
+        if (timKiemDebounceTimer.isRunning()) {
+            timKiemDebounceTimer.stop();
+            thucHienTimKiemSanPhamTuongDoi();
         }
+
+        // Chọn dòng đang được tô sáng
+        int i = dsGoiY.getSelectedIndex();
+        if (popupGoiYSP.isVisible() && i >= 0) {
+            chonGoiY(i);
+        }
+    }
+
+    private void xuLyQuetMaVach(String maVach) {
+        // Xóa ô trước khi hiện bất kỳ hộp thoại nào
+        xoaTuKhoaTimSanPham(true);
+        timKiemDebounceTimer.stop(); // Không cho popup gợi ý bật lên sau khi quét
+
+        if (maVach.isEmpty()) return;
+
+        SanPham sp;
+        try {
+            sp = sanPhamBUS.timTheoMa(maVach);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Lỗi tra cứu mã vạch: " + ex.getMessage(),
+                    "Lỗi tra cứu", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        if (sp == null || !sp.isTrangThai()) {
+            java.awt.Toolkit.getDefaultToolkit().beep();
+            JOptionPane.showMessageDialog(this,
+                    "Không tìm thấy sản phẩm đang bán với mã vạch: " + maVach,
+                    "Không tìm thấy sản phẩm", JOptionPane.WARNING_MESSAGE);
+        } else {
+            themSanPhamVaoDonHienTai(sp); // Đã có sẵn kiểm tra tồn kho và cộng dồn
+        }
+
+        txtTimKiemSP.requestFocusInWindow();
+    }
+
+    private void caiDatDanhSachGoiY() {
+        popupGoiYSP.setBorder(BorderFactory.createLineBorder(MAU_VIEN_HOVER));
+        cuonGoiY.setBorder(null);
+        cuonGoiY.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        cuonGoiY.getVerticalScrollBar().setUnitIncrement(16);
+
+        dsGoiY.setFocusable(false); // Con trỏ vẫn nằm ở ô tìm kiếm
+        dsGoiY.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        dsGoiY.setFixedCellHeight(56);
+        dsGoiY.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        dsGoiY.setCellRenderer(taoBoVeGoiY());
+
+        MouseAdapter chuot = new MouseAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                int i = dsGoiY.locationToIndex(e.getPoint());
+                if (i >= 0) dsGoiY.setSelectedIndex(i);
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                int i = dsGoiY.locationToIndex(e.getPoint());
+                if (SwingUtilities.isLeftMouseButton(e) && i >= 0
+                        && dsGoiY.getCellBounds(i, i).contains(e.getPoint())) {
+                    chonGoiY(i);
+                }
+            }
+        };
+        dsGoiY.addMouseListener(chuot);
+        dsGoiY.addMouseMotionListener(chuot);
+    }
+
+    private ListCellRenderer<SanPham> taoBoVeGoiY() {
+        return (list, sp, index, dangChon, coFocus) -> {
+            JPanel dong = new JPanel(new BorderLayout(12, 0));
+            dong.setBackground(dangChon ? MAU_CHON_DONG : Color.WHITE);
+            dong.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createMatteBorder(0, 0, 1, 0, MAU_KE_BANG),
+                    new EmptyBorder(8, 14, 8, 14)));
+
+            JPanel trai = new JPanel(new GridLayout(2, 1, 0, 2));
+            trai.setOpaque(false);
+
+            JLabel ten = new JLabel(sp.getTenSanPham());
+            ten.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            ten.setForeground(MAU_CHU_CHINH);
+
+            String danhMuc = sp.getDanhMucSanPham() != null
+                    && sp.getDanhMucSanPham().getTenDanhMuc() != null
+                    ? "  •  " + sp.getDanhMucSanPham().getTenDanhMuc() : "";
+            JLabel phu = new JLabel(sp.getMaSanPham() + danhMuc);
+            phu.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+            phu.setForeground(MAU_CHU_PHU);
+            trai.add(ten);
+            trai.add(phu);
+
+            JPanel phai = new JPanel(new GridLayout(2, 1, 0, 2));
+            phai.setOpaque(false);
+
+            JLabel gia = new JLabel(dinhDangTien.format(Math.round(sp.getDonGiaBan())) + " đ",
+                    SwingConstants.RIGHT);
+            gia.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            gia.setForeground(MAU_CAM_CHU_DAO);
+
+            String donVi = sp.getDonViTinh() != null ? sp.getDonViTinh() : "";
+            JLabel ton = new JLabel("Tồn: " + sp.getSoLuongTon() + " " + donVi, SwingConstants.RIGHT);
+            ton.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+            ton.setForeground(sp.getSoLuongTon() > 0 ? MAU_XANH_LA : MAU_DO);
+            phai.add(gia);
+            phai.add(ton);
+
+            dong.add(trai, BorderLayout.CENTER);
+            dong.add(phai, BorderLayout.EAST);
+            return dong;
+        };
+    }
+
+    private void diChuyenGoiY(int buoc) {
+        int n = moHinhGoiY.getSize();
+        if (!popupGoiYSP.isVisible() || n == 0) return;
+        int i = Math.floorMod(dsGoiY.getSelectedIndex() + buoc, n);
+        dsGoiY.setSelectedIndex(i);
+        dsGoiY.ensureIndexIsVisible(i);
+    }
+
+    private void chonGoiY(int i) {
+        SanPham sp = moHinhGoiY.get(i);
+        xoaTuKhoaTimSanPham(true);
+        timKiemDebounceTimer.stop();
+        themSanPhamVaoDonHienTai(sp);
     }
 
     public void xuLyTangSoLuong(int dongBang) {
