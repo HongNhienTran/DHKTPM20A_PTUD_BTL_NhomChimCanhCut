@@ -64,7 +64,7 @@ CREATE TABLE nhan_vien (
     ho_ten VARCHAR(150) NOT NULL,
     so_dien_thoai VARCHAR(20) NOT NULL,
     dia_chi VARCHAR(255) DEFAULT NULL,
-    chuc_vu VARCHAR(30) NOT NULL,
+    chuc_vu VARCHAR(30) NOT NULL CHECK (chuc_vu IN ('QUAN_LY','LE_TAN','KY_THUAT_VIEN')),
     trang_thai TINYINT(1) NOT NULL DEFAULT 1,
     chuyen_mon VARCHAR(50) DEFAULT NULL,
     PRIMARY KEY (ma_nhan_vien),
@@ -80,34 +80,6 @@ CREATE TABLE tai_khoan (
     UNIQUE KEY uq_tai_khoan_nv (ma_nhan_vien),
     CONSTRAINT fk_tk_nhan_vien FOREIGN KEY (ma_nhan_vien) REFERENCES nhan_vien (ma_nhan_vien) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- Khởi tạo sẵn 3 nhân viên & 3 tài khoản mẫu tương ứng 3 vai trò (Mật khẩu gốc đăng nhập: 123456)
--- Chuỗi băm SHA-256 của '123456': 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
-INSERT INTO nhan_vien (ma_nhan_vien, ho_ten, so_dien_thoai, dia_chi, chuc_vu, trang_thai, chuyen_mon) VALUES
-    ('NV000', 'Nguyễn Thành Nam', '0901000000', 'Quận 1, TP. Hồ Chí Minh', 'QUAN_LY', 1, NULL),
-    ('NV001', 'Trần Thị Thu Hà', '0901000001', 'Quận Gò Vấp, TP. Hồ Chí Minh', 'LE_TAN', 1, NULL),
-    ('NV002', 'Lê Hoàng Phúc', '0901000002', 'TP. Thủ Đức, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_BAO_DUONG'),
-    ('NV003', 'Trần Quốc Bảo', '0901000003', 'Quận Bình Thạnh, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_SUA_HE_THONG_DIEN'),
-    ('NV004', 'Lê Hoàng Nam', '0901000004', 'Quận 7, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_THAY_THE_LINH_KIEN'),
-    ('NV005', 'Nguyễn Văn Toàn', '0901000005', 'Quận Tân Bình, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_CHAM_SOC_VE_SINH_RUA_XE'),
-    ('NV006', 'Hoàng Văn Khang', '0901000006', 'Quận 12, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_BAO_DUONG'),
-    ('NV007', 'Vũ Đình Trọng', '0901000007', 'Quận Tân Phú, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_SUA_HE_THONG_DIEN'),
-    ('NV008', 'Đặng Quốc Hùng', '0901000008', 'Quận 8, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_THAY_THE_LINH_KIEN'),
-    ('NV009', 'Bùi Minh Trí', '0901000009', 'Quận Phú Nhuận, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_CHAM_SOC_VE_SINH_RUA_XE'),
-    ('NV010', 'Phạm Thu Trang', '0901000010', 'Quận 3, TP. Hồ Chí Minh', 'LE_TAN', 1, NULL);
-
-INSERT INTO tai_khoan (ten_dang_nhap, mat_khau_ma_hoa, trang_thai, ma_nhan_vien) VALUES
-    ('NV000', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV000'),
-    ('NV001', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV001'),
-    ('NV002', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV002'),
-    ('NV003', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV003'),
-    ('NV004', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV004'),
-    ('NV005', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV005'),
-    ('NV006', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV006'),
-    ('NV007', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV007'),
-    ('NV008', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV008'),
-    ('NV009', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV009'),
-    ('NV010', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV010');
 
 CREATE TABLE danh_muc_san_pham (
     ma_danh_muc VARCHAR(10) NOT NULL,
@@ -269,3 +241,132 @@ CREATE TABLE chi_tiet_hoa_don (
     CONSTRAINT fk_cthd_san_pham FOREIGN KEY (ma_san_pham) REFERENCES san_pham (ma_san_pham) ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE ROLE IF NOT EXISTS 'role_quan_ly','role_le_tan','role_ky_thuat_vien';
+-- 3. QUAN_LY ---------------------------------------------------------------
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.chi_tiet_bao_gia       TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.chi_tiet_dung_phu_tung TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.chi_tiet_hoa_don       TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.danh_muc_san_pham      TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.dich_vu                TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.hang_xe                TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.hoa_don                TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.khach_hang             TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.ma_khuyen_mai          TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.nhan_vien              TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.phieu_bao_gia          TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.phieu_phan_cong        TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.phieu_tiep_nhan        TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.phuong_tien            TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.san_pham               TO 'role_quan_ly';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.tai_khoan              TO 'role_quan_ly';
+
+-- 4. LE_TAN ----------------------------------------------------------------
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.chi_tiet_bao_gia       TO 'role_le_tan';
+GRANT SELECT                         ON pengugarage.chi_tiet_dung_phu_tung TO 'role_le_tan';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.chi_tiet_hoa_don       TO 'role_le_tan';
+GRANT SELECT                         ON pengugarage.danh_muc_san_pham      TO 'role_le_tan';
+GRANT SELECT                         ON pengugarage.dich_vu                TO 'role_le_tan';
+GRANT SELECT                         ON pengugarage.hang_xe                TO 'role_le_tan';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.hoa_don                TO 'role_le_tan';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.khach_hang             TO 'role_le_tan';
+GRANT SELECT                         ON pengugarage.ma_khuyen_mai          TO 'role_le_tan';
+GRANT SELECT                         ON pengugarage.nhan_vien              TO 'role_le_tan';  -- chon KTV khi phan cong
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.phieu_bao_gia          TO 'role_le_tan';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.phieu_phan_cong        TO 'role_le_tan';
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.phieu_tiep_nhan        TO 'role_le_tan';
+GRANT SELECT, INSERT, UPDATE, DELETE ON pengugarage.phuong_tien            TO 'role_le_tan';  -- UC020
+GRANT SELECT                         ON pengugarage.san_pham               TO 'role_le_tan';
+GRANT UPDATE (so_luong_ton)          ON pengugarage.san_pham               TO 'role_le_tan';  -- chi duoc tru ton kho khi ban
+-- tai_khoan: khong cap quyen
+
+-- 5. KY_THUAT_VIEN ---------------------------------------------------------
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.chi_tiet_bao_gia       TO 'role_ky_thuat_vien'; -- UC044
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.chi_tiet_dung_phu_tung TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.danh_muc_san_pham      TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.dich_vu                TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.hang_xe                TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.khach_hang             TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.nhan_vien              TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.phieu_bao_gia          TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.phieu_phan_cong        TO 'role_ky_thuat_vien';
+GRANT UPDATE (thoi_gian_bat_dau, thoi_gian_hoan_thanh, trang_thai_sua, ghi_chu)
+                                     ON pengugarage.phieu_phan_cong        TO 'role_ky_thuat_vien'; -- UC043, UC045
+GRANT SELECT                         ON pengugarage.phieu_tiep_nhan        TO 'role_ky_thuat_vien';
+GRANT UPDATE (trang_thai, ghi_chu)   ON pengugarage.phieu_tiep_nhan        TO 'role_ky_thuat_vien';
+GRANT SELECT                         ON pengugarage.phuong_tien            TO 'role_ky_thuat_vien';
+GRANT UPDATE (mau_sac_xe, nhien_lieu, nam_san_xuat)
+                                     ON pengugarage.phuong_tien            TO 'role_ky_thuat_vien'; -- UC047
+GRANT SELECT, INSERT, UPDATE         ON pengugarage.san_pham               TO 'role_ky_thuat_vien'; -- UC024-027
+-- hoa_don, chi_tiet_hoa_don, ma_khuyen_mai, tai_khoan: khong cap quyen
+
+DROP PROCEDURE IF EXISTS sp_tu_cap_quyen;
+DELIMITER $$
+CREATE PROCEDURE sp_tu_cap_quyen(IN p_mat_khau_tam VARCHAR(100))
+BEGIN
+  DECLARE done   TINYINT DEFAULT 0;
+  DECLARE v_user VARCHAR(10);
+  DECLARE v_role VARCHAR(30);
+
+  DECLARE cur CURSOR FOR
+    SELECT tk.ten_dang_nhap,
+           CASE nv.chuc_vu WHEN 'QUAN_LY'       THEN 'role_quan_ly'
+                           WHEN 'LE_TAN'        THEN 'role_le_tan'
+                           WHEN 'KY_THUAT_VIEN' THEN 'role_ky_thuat_vien' END
+    FROM tai_khoan tk
+    JOIN nhan_vien nv ON nv.ma_nhan_vien = tk.ma_nhan_vien
+    WHERE tk.trang_thai = 1
+      AND nv.chuc_vu IN ('QUAN_LY','LE_TAN','KY_THUAT_VIEN')
+      AND NOT EXISTS (SELECT 1 FROM mysql.user u WHERE BINARY u.User = BINARY tk.ten_dang_nhap);
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+  OPEN cur;
+  lap: LOOP
+    FETCH cur INTO v_user, v_role;
+    IF done = 1 THEN LEAVE lap; END IF;
+
+    SET @sql = CONCAT('CREATE USER ', QUOTE(v_user), '@''%'' IDENTIFIED BY ',
+                      QUOTE(p_mat_khau_tam));
+    PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+
+    SET @sql = CONCAT('GRANT ', v_role, ' TO ', QUOTE(v_user), '@''%''');
+    PREPARE s FROM @sql; EXECUTE s; DEALLOCATE PREPARE s;
+  END LOOP;
+  CLOSE cur;
+END$$
+DELIMITER ;
+
+SET PERSIST event_scheduler = ON;
+SET PERSIST activate_all_roles_on_login = ON;
+
+DROP EVENT IF EXISTS ev_tu_cap_quyen;
+CREATE EVENT ev_tu_cap_quyen
+  ON SCHEDULE EVERY 10 SECOND
+  DO CALL sp_tu_cap_quyen('123456');   -- doi mat khau tam o day
+
+-- Khởi tạo sẵn nhân viên và tài khoản mẫu tương ứng các vai trò (mật khẩu đăng nhập: 123456)
+-- Chuỗi băm SHA-256 của '123456': 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
+INSERT INTO nhan_vien (ma_nhan_vien, ho_ten, so_dien_thoai, dia_chi, chuc_vu, trang_thai, chuyen_mon) VALUES
+    ('NV000', 'Nguyễn Thành Nam', '0901000000', 'Quận 1, TP. Hồ Chí Minh', 'QUAN_LY', 1, NULL),
+    ('NV001', 'Trần Thị Thu Hà', '0901000001', 'Quận Gò Vấp, TP. Hồ Chí Minh', 'LE_TAN', 1, NULL),
+    ('NV002', 'Lê Hoàng Phúc', '0901000002', 'TP. Thủ Đức, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_BAO_DUONG'),
+    ('NV003', 'Trần Quốc Bảo', '0901000003', 'Quận Bình Thạnh, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_SUA_HE_THONG_DIEN'),
+    ('NV004', 'Lê Hoàng Nam', '0901000004', 'Quận 7, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_THAY_THE_LINH_KIEN'),
+    ('NV005', 'Nguyễn Văn Toàn', '0901000005', 'Quận Tân Bình, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_CHAM_SOC_VE_SINH_RUA_XE'),
+    ('NV006', 'Hoàng Văn Khang', '0901000006', 'Quận 12, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_BAO_DUONG'),
+    ('NV007', 'Vũ Đình Trọng', '0901000007', 'Quận Tân Phú, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_SUA_HE_THONG_DIEN'),
+    ('NV008', 'Đặng Quốc Hùng', '0901000008', 'Quận 8, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_THAY_THE_LINH_KIEN'),
+    ('NV009', 'Bùi Minh Trí', '0901000009', 'Quận Phú Nhuận, TP. Hồ Chí Minh', 'KY_THUAT_VIEN', 1, 'CHUYEN_CHAM_SOC_VE_SINH_RUA_XE'),
+    ('NV010', 'Phạm Thu Trang', '0901000010', 'Quận 3, TP. Hồ Chí Minh', 'LE_TAN', 1, NULL);
+
+INSERT INTO tai_khoan (ten_dang_nhap, mat_khau_ma_hoa, trang_thai, ma_nhan_vien) VALUES
+    ('NV000', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV000'),
+    ('NV001', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV001'),
+    ('NV002', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV002'),
+    ('NV003', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV003'),
+    ('NV004', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV004'),
+    ('NV005', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV005'),
+    ('NV006', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV006'),
+    ('NV007', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV007'),
+    ('NV008', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV008'),
+    ('NV009', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV009'),
+    ('NV010', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV010');
