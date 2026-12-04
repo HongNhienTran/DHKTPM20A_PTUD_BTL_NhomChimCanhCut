@@ -3,12 +3,10 @@ package ui;
 import bus.KhachHangBUS;
 import bus.PhuongTienBUS;
 import entity.KhachHang;
-import entity.PhuongTien;
 import util.IconUtil;
+import util.ThanhPhanTrang;
 
 import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.Icon;
 import javax.swing.JButton;
@@ -41,7 +39,6 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -54,10 +51,6 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.geom.Arc2D;
-import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
-import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -88,12 +81,14 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
     private static final Color MAU_DO_CANH_BAO = new Color(220, 38, 38);
 
     private static final String PLACEHOLDER_TIM_KIEM = "Tìm kiếm theo Mã KH, Họ tên, Số điện thoại, Địa chỉ...";
+    private static final int KICH_THUOC_TRANG = 13;
 
     private final KhachHangBUS khachHangBUS = new KhachHangBUS();
     private final PhuongTienBUS phuongTienBUS = new PhuongTienBUS();
 
     private List<KhachHang> danhSachGoc = new ArrayList<>();
     private final List<KhachHang> danhSachHienThi = new ArrayList<>();
+    private ThanhPhanTrang thanhPhanTrang;
     private KhachHang khachHangDangChon = null;
 
     // Thành phần đầu trang & bộ lọc
@@ -110,12 +105,14 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
 
     // Thành phần hồ sơ khách hàng bên phải
     private JLabel lblTenKhachHangTieuDe;
-    private BadgeVienXanh lblBadgeMaKH;
     private JTextField txtMaKhachHang;
     private JComboBox<String> cboGioiTinhForm;
     private JTextField txtHoTen;
     private JTextField txtSoDienThoai;
     private JTextField txtDiaChi;
+    private NutVienTrang btnLamMoiForm;
+    private NutCapNhat btnCapNhat;
+    private NutCamThem btnThemKhachHang;
 
     public QuanLyManHinhQuanLyKhachHang() {
         khoiTaoGiaoDien();
@@ -123,12 +120,12 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
     }
 
     private void khoiTaoGiaoDien() {
-        setLayout(new BorderLayout(0, 14));
+        setLayout(new BorderLayout(0, 10));
         setBackground(MAU_NEN_TRANG);
-        setBorder(new EmptyBorder(16, 24, 20, 24));
+        setBorder(new EmptyBorder(12, 24, 14, 24));
 
         // Khu vực phía trên: Hàng tiêu đề + Thanh tìm kiếm & bộ lọc giới tính
-        JPanel khuVucTren = new JPanel(new BorderLayout(0, 12));
+        JPanel khuVucTren = new JPanel(new BorderLayout(0, 10));
         khuVucTren.setOpaque(false);
         khuVucTren.add(taoHangTieuDe(), BorderLayout.NORTH);
         khuVucTren.add(taoTheTimKiemVaBoLoc(), BorderLayout.CENTER);
@@ -166,7 +163,7 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
     private JPanel taoTheTimKiemVaBoLoc() {
         TheBoGoc the = new TheBoGoc(14, MAU_THE_TRANG, MAU_VIEN_THE);
         the.setLayout(new GridBagLayout());
-        the.setBorder(new EmptyBorder(11, 14, 11, 14));
+        the.setBorder(new EmptyBorder(9, 14, 9, 14));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = 0;
@@ -295,7 +292,7 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         };
 
         bangKhachHang = new JTable(moHinhBangKH);
-        bangKhachHang.setRowHeight(41);
+        bangKhachHang.setRowHeight(35);
         bangKhachHang.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         bangKhachHang.setForeground(MAU_CHU_CHINH);
         bangKhachHang.setBackground(Color.WHITE);
@@ -307,10 +304,11 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         bangKhachHang.setGridColor(MAU_KE_BANG);
         bangKhachHang.setIntercellSpacing(new Dimension(0, 1));
         bangKhachHang.setFillsViewportHeight(true);
+        bangKhachHang.setPreferredScrollableViewportSize(new Dimension(0, KICH_THUOC_TRANG * 35));
 
         JTableHeader header = bangKhachHang.getTableHeader();
         header.setReorderingAllowed(false);
-        header.setPreferredSize(new Dimension(0, 39));
+        header.setPreferredSize(new Dimension(0, 36));
         header.setDefaultRenderer(new BoVeTieuDeBang());
 
         TableColumnModel cotModel = bangKhachHang.getColumnModel();
@@ -389,9 +387,13 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         JScrollPane cuonBang = new JScrollPane(bangKhachHang);
         cuonBang.setBorder(BorderFactory.createEmptyBorder(0, 1, 1, 1));
         cuonBang.getViewport().setBackground(Color.WHITE);
+        ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangKhachHang, KICH_THUOC_TRANG);
+
+        thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "khách hàng", trang -> taiTrangKhachHang());
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);
+        the.add(thanhPhanTrang, BorderLayout.SOUTH);
         return the;
     }
 
@@ -413,7 +415,7 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         gbc.anchor = GridBagConstraints.NORTHWEST;
         int dong = 0;
 
-        // Hàng đầu thẻ bên phải: Tên khách hàng bên trái + Pill Mã KH bên phải
+        // Hàng đầu thẻ bên phải: Tên khách hàng bên trái (đã bỏ tag mã KH ở góc phải theo yêu cầu)
         JPanel dauForm = new JPanel(new BorderLayout(8, 0));
         dauForm.setOpaque(false);
 
@@ -421,10 +423,7 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         lblTenKhachHangTieuDe.setFont(new Font("Segoe UI", Font.BOLD, 15));
         lblTenKhachHangTieuDe.setForeground(MAU_XANH_DAM);
 
-        lblBadgeMaKH = new BadgeVienXanh("KH000000001", MAU_CHU_BADGE);
-
         dauForm.add(lblTenKhachHangTieuDe, BorderLayout.WEST);
-        dauForm.add(lblBadgeMaKH, BorderLayout.EAST);
 
         gbc.gridy = dong++;
         gbc.insets = new Insets(0, 0, 14, 0);
@@ -505,21 +504,28 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         gbc.insets = new Insets(0, 0, 14, 0);
         khoiForm.add(taoKhoiNhanVaO("Địa chỉ:", txtDiaChi), gbc);
 
-        // Dòng 5: Cụm nút "Làm mới form" & "Lưu Thông Tin"
+        // Dòng 5: Cụm nút "Làm mới form", "Cập nhật" & "Thêm" (màu cam)
         JPanel hangNut = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         hangNut.setOpaque(false);
 
-        NutVienTrang btnLamMoiForm = new NutVienTrang("Làm mới form");
+        btnLamMoiForm = new NutVienTrang("Làm mới form");
         btnLamMoiForm.addActionListener(e -> lamMoiForm());
 
-        NutXanhLuu btnLuuThongTin = new NutXanhLuu(
-                "Lưu Thông Tin",
+        btnCapNhat = new NutCapNhat(
+                "Cập nhật",
                 IconUtil.layIcon("save.png", 14, 14, Color.WHITE)
         );
-        btnLuuThongTin.addActionListener(e -> xuLyLuuThongTinKhachHang());
+        btnCapNhat.addActionListener(e -> xuLyCapNhatKhachHang());
+
+        btnThemKhachHang = new NutCamThem(
+                "Thêm",
+                IconUtil.layIcon("plus.png", 14, 14, Color.WHITE)
+        );
+        btnThemKhachHang.addActionListener(e -> xuLyThemKhachHang());
 
         hangNut.add(btnLamMoiForm);
-        hangNut.add(btnLuuThongTin);
+        hangNut.add(btnCapNhat);
+        hangNut.add(btnThemKhachHang);
 
         gbc.gridy = dong++;
         gbc.insets = new Insets(4, 0, 10, 0);
@@ -580,35 +586,22 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
     // =========================================================================
 
     /**
-     * Tải danh sách khách hàng đăng ký từ CSDL qua KhachHangBUS (không dùng dữ liệu giả).
+     * Tải danh sách khách hàng đăng ký phân trang thực tế từ CSDL qua KhachHangBUS.
+     * Thay thế việc gọi khachHangBUS.layDanhSachKhachDangKy() toàn bảng bằng layDanhSachKhachDangKyPhanTrang(..., 14).
      */
     public void lamMoiDuLieu() {
         String maDangChonCu = khachHangDangChon != null ? khachHangDangChon.getMaKhachHang() : null;
         try {
-            danhSachGoc = khachHangBUS.layDanhSachKhachDangKy();
-            danhSachGoc.sort(Comparator.comparing(KhachHang::getMaKhachHang).reversed());
+            int tongKhach = khachHangBUS.demKhachDangKy(null, null);
+            lblBadgeTongDauTrang.setText(String.valueOf(tongKhach));
         } catch (Exception ex) {
-            danhSachGoc = new ArrayList<>();
+            lblBadgeTongDauTrang.setText("0");
         }
 
-        lblBadgeTongDauTrang.setText(String.valueOf(danhSachGoc.size()));
-        apDungBoLoc();
-
-        if (!danhSachHienThi.isEmpty()) {
-            int viTri = 0;
-            if (maDangChonCu != null) {
-                for (int i = 0; i < danhSachHienThi.size(); i++) {
-                    if (maDangChonCu.equals(danhSachHienThi.get(i).getMaKhachHang())) {
-                        viTri = i;
-                        break;
-                    }
-                }
-            }
-            bangKhachHang.setRowSelectionInterval(viTri, viTri);
-            hienThiChiTietKhachHang(danhSachHienThi.get(viTri));
-        } else {
-            lamMoiForm();
+        if (thanhPhanTrang != null) {
+            thanhPhanTrang.datTrang(1);
         }
+        taiTrangKhachHang(maDangChonCu);
     }
 
     private void datLaiBoLocVaTaiLai() {
@@ -624,42 +617,57 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
     }
 
     private void apDungBoLoc() {
+        if (thanhPhanTrang != null) {
+            thanhPhanTrang.datTrang(1);
+        }
+        taiTrangKhachHang(null);
+    }
+
+    private void taiTrangKhachHang() {
+        String maDangChonCu = khachHangDangChon != null ? khachHangDangChon.getMaKhachHang() : null;
+        taiTrangKhachHang(maDangChonCu);
+    }
+
+    private void taiTrangKhachHang(String maUuTienChon) {
         String tuKhoa = txtTimKiem.getText();
         if (tuKhoa == null || PLACEHOLDER_TIM_KIEM.equals(tuKhoa)) {
             tuKhoa = "";
         }
-        tuKhoa = tuKhoa.trim().toLowerCase(Locale.ROOT);
+        tuKhoa = tuKhoa.trim();
         int chiSoGioiTinh = cboLocGioiTinh.getSelectedIndex();
-        String gioiTinhLoc = (String) cboLocGioiTinh.getSelectedItem();
+        String gioiTinhLoc = chiSoGioiTinh > 0 ? (String) cboLocGioiTinh.getSelectedItem() : null;
+
+        int trang = thanhPhanTrang != null ? thanhPhanTrang.getTrangHienTai() : 1;
+        int tongBanGhi;
+        List<KhachHang> dsTrang;
+        try {
+            tongBanGhi = khachHangBUS.demKhachDangKy(tuKhoa, gioiTinhLoc);
+            int tongTrang = Math.max(1, (int) Math.ceil((double) tongBanGhi / KICH_THUOC_TRANG));
+            if (trang > tongTrang) {
+                trang = tongTrang;
+                if (thanhPhanTrang != null) {
+                    thanhPhanTrang.datTrang(trang);
+                }
+            }
+            dsTrang = khachHangBUS.layDanhSachKhachDangKyPhanTrang(
+                    tuKhoa, gioiTinhLoc, trang, KICH_THUOC_TRANG);
+        } catch (Exception ex) {
+            tongBanGhi = 0;
+            dsTrang = new ArrayList<>();
+        }
 
         dangDongBoBang = true;
         try {
             danhSachHienThi.clear();
             moHinhBangKH.setRowCount(0);
 
-            int stt = 1;
-            for (KhachHang kh : danhSachGoc) {
+            int stt = (trang - 1) * KICH_THUOC_TRANG + 1;
+            for (KhachHang kh : dsTrang) {
                 String ma = kh.getMaKhachHang() != null ? kh.getMaKhachHang() : "";
                 String ten = kh.getHoTen() != null ? kh.getHoTen() : "";
                 String sdt = kh.getSoDienThoai() != null ? kh.getSoDienThoai() : "";
                 String gt = kh.getGioiTinh() != null ? kh.getGioiTinh() : "";
                 String dc = kh.getDiaChi() != null ? kh.getDiaChi() : "";
-
-                if (!tuKhoa.isEmpty()) {
-                    boolean khop = ma.toLowerCase(Locale.ROOT).contains(tuKhoa)
-                            || ten.toLowerCase(Locale.ROOT).contains(tuKhoa)
-                            || sdt.toLowerCase(Locale.ROOT).contains(tuKhoa)
-                            || dc.toLowerCase(Locale.ROOT).contains(tuKhoa);
-                    if (!khop) {
-                        continue;
-                    }
-                }
-
-                if (chiSoGioiTinh > 0 && gioiTinhLoc != null) {
-                    if (!gt.equalsIgnoreCase(gioiTinhLoc)) {
-                        continue;
-                    }
-                }
 
                 danhSachHienThi.add(kh);
                 moHinhBangKH.addRow(new Object[]{
@@ -671,9 +679,28 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
                         dc
                 });
             }
-            lblHienThiSoKhachHang.setText("Hiển thị " + danhSachHienThi.size() + " khách hàng");
+            lblHienThiSoKhachHang.setText("Hiển thị " + danhSachHienThi.size() + " / " + tongBanGhi + " khách hàng");
+            if (thanhPhanTrang != null) {
+                thanhPhanTrang.capNhat(tongBanGhi, danhSachHienThi.size());
+            }
         } finally {
             dangDongBoBang = false;
+        }
+
+        if (!danhSachHienThi.isEmpty()) {
+            int viTri = 0;
+            if (maUuTienChon != null) {
+                for (int i = 0; i < danhSachHienThi.size(); i++) {
+                    if (maUuTienChon.equals(danhSachHienThi.get(i).getMaKhachHang())) {
+                        viTri = i;
+                        break;
+                    }
+                }
+            }
+            bangKhachHang.setRowSelectionInterval(viTri, viTri);
+            hienThiChiTietKhachHang(danhSachHienThi.get(viTri));
+        } else {
+            lamMoiForm();
         }
     }
 
@@ -684,7 +711,6 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         }
         this.khachHangDangChon = kh;
         lblTenKhachHangTieuDe.setText(kh.getHoTen() != null ? kh.getHoTen() : "Hồ Sơ Khách Hàng");
-        lblBadgeMaKH.setText(kh.getMaKhachHang());
 
         txtMaKhachHang.setText(kh.getMaKhachHang());
         txtHoTen.setText(kh.getHoTen() != null ? kh.getHoTen() : "");
@@ -698,6 +724,14 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
             cboGioiTinhForm.setSelectedItem("Khác");
         } else {
             cboGioiTinhForm.setSelectedItem("Nam");
+        }
+
+        // Bấm xem chi tiết: nút thêm màu cam mờ xuống, nút cập nhật sáng rõ
+        if (btnThemKhachHang != null) {
+            btnThemKhachHang.setEnabled(false);
+        }
+        if (btnCapNhat != null) {
+            btnCapNhat.setEnabled(true);
         }
     }
 
@@ -733,52 +767,96 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         }
 
         lblTenKhachHangTieuDe.setText("Thêm Khách Hàng Mới");
-        lblBadgeMaKH.setText(maDuKien);
         txtMaKhachHang.setText(maDuKien);
         cboGioiTinhForm.setSelectedIndex(0);
         txtHoTen.setText("");
         txtSoDienThoai.setText("");
         txtDiaChi.setText("");
+
+        // Form trống: nút thêm màu cam hiển thị rõ để có thể điền thông tin và thêm, nút cập nhật mờ xuống
+        if (btnThemKhachHang != null) {
+            btnThemKhachHang.setEnabled(true);
+        }
+        if (btnCapNhat != null) {
+            btnCapNhat.setEnabled(false);
+        }
+
         txtHoTen.requestFocus();
     }
 
-    private void xuLyLuuThongTinKhachHang() {
+    private void xuLyThemKhachHang() {
         try {
             String hoTen = txtHoTen.getText() != null ? txtHoTen.getText().trim() : "";
             String sdt = txtSoDienThoai.getText() != null ? txtSoDienThoai.getText().trim() : "";
             String diaChi = txtDiaChi.getText() != null ? txtDiaChi.getText().trim() : "";
             String gioiTinh = (String) cboGioiTinhForm.getSelectedItem();
 
-            if (khachHangDangChon == null) {
-                KhachHang khMoi = new KhachHang();
-                khMoi.setHoTen(hoTen);
-                khMoi.setSoDienThoai(sdt);
-                khMoi.setDiaChi(diaChi);
-                khMoi.setGioiTinh(gioiTinh);
+            if (hoTen.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Vui lòng nhập họ và tên khách hàng!", "Thiếu thông tin", JOptionPane.WARNING_MESSAGE);
+                txtHoTen.requestFocus();
+                return;
+            }
+            if (sdt.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Vui lòng nhập số điện thoại khách hàng!", "Thiếu thông tin", JOptionPane.WARNING_MESSAGE);
+                txtSoDienThoai.requestFocus();
+                return;
+            }
 
-                if (khachHangBUS.themKhachHang(khMoi)) {
-                    this.khachHangDangChon = khMoi;
-                    lamMoiDuLieu();
-                    JOptionPane.showMessageDialog(this,
-                            "Đã thêm hồ sơ khách hàng [" + khMoi.getHoTen() + "] thành công!",
-                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
-                }
-            } else {
-                khachHangDangChon.setHoTen(hoTen);
-                khachHangDangChon.setSoDienThoai(sdt);
-                khachHangDangChon.setDiaChi(diaChi);
-                khachHangDangChon.setGioiTinh(gioiTinh);
+            KhachHang khMoi = new KhachHang();
+            khMoi.setHoTen(hoTen);
+            khMoi.setSoDienThoai(sdt);
+            khMoi.setDiaChi(diaChi);
+            khMoi.setGioiTinh(gioiTinh);
 
-                if (khachHangBUS.capNhatKhachHang(khachHangDangChon)) {
-                    lamMoiDuLieu();
-                    JOptionPane.showMessageDialog(this,
-                            "Đã cập nhật thông tin khách hàng [" + hoTen + "] thành công!",
-                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
-                }
+            if (khachHangBUS.themKhachHang(khMoi)) {
+                this.khachHangDangChon = khMoi;
+                lamMoiDuLieu();
+                JOptionPane.showMessageDialog(this,
+                        "Đã thêm hồ sơ khách hàng [" + khMoi.getHoTen() + "] thành công!",
+                        "Thành công", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Không thể lưu thông tin khách hàng", JOptionPane.WARNING_MESSAGE);
+                    "Không thể thêm khách hàng", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void xuLyCapNhatKhachHang() {
+        if (khachHangDangChon == null) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn khách hàng cần cập nhật từ danh sách!", "Chưa chọn khách hàng", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            String hoTen = txtHoTen.getText() != null ? txtHoTen.getText().trim() : "";
+            String sdt = txtSoDienThoai.getText() != null ? txtSoDienThoai.getText().trim() : "";
+            String diaChi = txtDiaChi.getText() != null ? txtDiaChi.getText().trim() : "";
+            String gioiTinh = (String) cboGioiTinhForm.getSelectedItem();
+
+            if (hoTen.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Họ và tên không được để trống!", "Thiếu thông tin", JOptionPane.WARNING_MESSAGE);
+                txtHoTen.requestFocus();
+                return;
+            }
+            if (sdt.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Số điện thoại không được để trống!", "Thiếu thông tin", JOptionPane.WARNING_MESSAGE);
+                txtSoDienThoai.requestFocus();
+                return;
+            }
+
+            khachHangDangChon.setHoTen(hoTen);
+            khachHangDangChon.setSoDienThoai(sdt);
+            khachHangDangChon.setDiaChi(diaChi);
+            khachHangDangChon.setGioiTinh(gioiTinh);
+
+            if (khachHangBUS.capNhatKhachHang(khachHangDangChon)) {
+                lamMoiDuLieu();
+                JOptionPane.showMessageDialog(this,
+                        "Đã cập nhật thông tin khách hàng [" + hoTen + "] thành công!",
+                        "Cập nhật thành công", JOptionPane.INFORMATION_MESSAGE);
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Không thể cập nhật khách hàng", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -1067,12 +1145,14 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
     }
 
     /**
-     * Nút màu xanh ngọc "💾 Lưu Thông Tin" đúng như thiết kế ảnh mẫu.
+     * Nút "Cập Nhật" (xanh ngọc).
+     * Khi xem chi tiết: sáng rõ để lưu sửa đổi.
+     * Khi form trống: mờ xuống (disabled).
      */
-    private static class NutXanhLuu extends JButton {
+    private static class NutCapNhat extends JButton {
         private boolean hover = false;
 
-        NutXanhLuu(String chu, Icon icon) {
+        NutCapNhat(String chu, Icon icon) {
             super(chu, icon);
             setFocusPainted(false);
             setBorderPainted(false);
@@ -1082,13 +1162,15 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
             setForeground(Color.WHITE);
             setIconTextGap(6);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setBorder(new EmptyBorder(7, 15, 7, 15));
+            setBorder(new EmptyBorder(7, 14, 7, 14));
 
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseEntered(MouseEvent e) {
-                    hover = true;
-                    repaint();
+                    if (isEnabled()) {
+                        hover = true;
+                        repaint();
+                    }
                 }
 
                 @Override
@@ -1109,7 +1191,78 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(hover ? MAU_XANH_LUU_HOVER : MAU_XANH_LUU);
+            if (isEnabled()) {
+                g2.setColor(hover ? MAU_XANH_LUU_HOVER : MAU_XANH_LUU);
+                setForeground(Color.WHITE);
+                setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            } else {
+                g2.setColor(new Color(226, 232, 240));
+                setForeground(new Color(148, 163, 184));
+                setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+            }
+            g2.fill(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 8f, 8f));
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    /**
+     * Nút màu cam "Thêm" khách hàng.
+     * Khi xem chi tiết (chọn dòng): nút mờ xuống (disabled).
+     * Khi form trống (thêm mới): nút màu cam hiển thị rõ ràng (enabled).
+     */
+    private static class NutCamThem extends JButton {
+        private boolean hover = false;
+
+        NutCamThem(String chu, Icon icon) {
+            super(chu, icon);
+            setFocusPainted(false);
+            setBorderPainted(false);
+            setContentAreaFilled(false);
+            setOpaque(false);
+            setFont(new Font("Segoe UI", Font.BOLD, 12));
+            setForeground(Color.WHITE);
+            setIconTextGap(6);
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            setBorder(new EmptyBorder(7, 16, 7, 16));
+
+            addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    if (isEnabled()) {
+                        hover = true;
+                        repaint();
+                    }
+                }
+
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hover = false;
+                    repaint();
+                }
+            });
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            Dimension d = super.getPreferredSize();
+            return new Dimension(d.width, 33);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            if (isEnabled()) {
+                g2.setColor(hover ? new Color(244, 124, 48) : MAU_CAM_CHU_DAO);
+                setForeground(Color.WHITE);
+                setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            } else {
+                // Mờ xuống khi xem chi tiết khách hàng
+                g2.setColor(new Color(253, 186, 116, 130));
+                setForeground(new Color(255, 255, 255, 160));
+                setCursor(Cursor.getPredefinedCursor(Cursor.DEFAULT_CURSOR));
+            }
             g2.fill(new RoundRectangle2D.Float(0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 8f, 8f));
             g2.dispose();
             super.paintComponent(g);
