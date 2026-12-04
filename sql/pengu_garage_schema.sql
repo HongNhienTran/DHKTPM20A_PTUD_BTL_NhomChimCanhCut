@@ -343,7 +343,7 @@ CREATE EVENT ev_tu_cap_quyen
   ON SCHEDULE EVERY 10 SECOND
   DO CALL sp_tu_cap_quyen('123456');   -- doi mat khau tam o day
 
--- Khởi tạo sẵn 3 nhân viên & 3 tài khoản mẫu tương ứng 3 vai trò (Mật khẩu gốc đăng nhập: 123456)
+-- Khởi tạo sẵn nhân viên và tài khoản mẫu tương ứng các vai trò (mật khẩu đăng nhập: 123456)
 -- Chuỗi băm SHA-256 của '123456': 8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92
 INSERT INTO nhan_vien (ma_nhan_vien, ho_ten, so_dien_thoai, dia_chi, chuc_vu, trang_thai, chuyen_mon) VALUES
     ('NV000', 'Nguyễn Thành Nam', '0901000000', 'Quận 1, TP. Hồ Chí Minh', 'QUAN_LY', 1, NULL),
@@ -370,4 +370,3 @@ INSERT INTO tai_khoan (ten_dang_nhap, mat_khau_ma_hoa, trang_thai, ma_nhan_vien)
     ('NV008', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV008'),
     ('NV009', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV009'),
     ('NV010', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', 1, 'NV010');
-
