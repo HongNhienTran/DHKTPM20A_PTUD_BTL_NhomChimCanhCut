@@ -155,8 +155,7 @@ public class HoaDonDAO {
                     FROM tong t
                     LEFT JOIN ma_khuyen_mai km ON km.ma_khuyen_mai = t.ma_khuyen_mai
                 )
-                SELECT tien_hang + thue - giam_gia AS tong_tien
-                ma_hoa_don, tien_hang, thue, giam_gia,
+                SELECT SUM(tien_hang + thue - giam_gia)
                 FROM giam;
             """;
         return layMotSo(con, sql);
