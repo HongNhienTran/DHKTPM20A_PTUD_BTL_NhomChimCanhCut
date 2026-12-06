@@ -63,8 +63,20 @@ public class SanPhamDAO {
                 "sp.trang_thai AS sp_trang_thai, sp.anh_san_pham, " +
                 "dm.ma_danh_muc, dm.ten_danh_muc, dm.mo_ta, dm.trang_thai AS dm_trang_thai " +
                 "FROM san_pham sp JOIN danh_muc_san_pham dm ON sp.ma_danh_muc = dm.ma_danh_muc " +
-                where +
-                " ORDER BY sp.ma_san_pham ASC LIMIT ? OFFSET ?";
+                where;
+        if (tuKhoa != null && !tuKhoa.trim().isEmpty()) {
+            String tuKhoaThuong = tuKhoa.trim().toLowerCase(Locale.ROOT);
+            sql += " ORDER BY CASE WHEN LOWER(sp.ma_san_pham) = ? THEN 0 " +
+                    "WHEN LOWER(sp.ma_san_pham) LIKE ? THEN 1 " +
+                    "WHEN REPLACE(LOWER(sp.ten_san_pham), 'đ', 'd') LIKE ? THEN 2 " +
+                    "ELSE 3 END, sp.ma_san_pham DESC";
+            params.add(tuKhoaThuong);
+            params.add(tuKhoaThuong + "%");
+            params.add(chuanHoaKhongDau(tuKhoa) + "%");
+        } else {
+            sql += " ORDER BY sp.ma_san_pham DESC";
+        }
+        sql += " LIMIT ? OFFSET ?";
         params.add(Math.max(1, limit));
         params.add(Math.max(0, offset));
 
