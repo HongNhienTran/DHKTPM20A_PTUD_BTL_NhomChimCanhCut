@@ -5,6 +5,7 @@ import bus.SanPhamBUS;
 import entity.DanhMucSanPham;
 import entity.SanPham;
 import util.IconUtil;
+import util.ThanhPhanTrang;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultComboBoxModel;
@@ -91,15 +92,15 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     private static final Color MAU_KE_BANG = new Color(241, 245, 249);
 
     private static final String PLACEHOLDER_TIM_KIEM = "Tìm kiếm theo Mã SP, Tên sản phẩm, ĐVT...";
+    private static final int KICH_THUOC_TRANG = 13;
 
     private final SanPhamBUS sanPhamBUS = new SanPhamBUS();
     private final DanhMucSanPhamBUS danhMucBUS = new DanhMucSanPhamBUS();
     private final DecimalFormat dinhDangTien;
 
-    private static final int KICH_THUOC_TRANG = 15;
-    private int currentPage = 1;
-    private int totalPages = 1;
+    private List<SanPham> danhSachGoc = new ArrayList<>();
     private final List<SanPham> danhSachHienThi = new ArrayList<>();
+    private ThanhPhanTrang thanhPhanTrang;
 
     private JTextField txtTimKiem;
     private JComboBox<LuaChonDanhMuc> cboDanhMuc;
@@ -108,9 +109,6 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     private BadgeTongSo lblBadgeTongSo;
     private DefaultTableModel moHinhBang;
     private JTable bangSanPham;
-    private JButton btnTrangTruoc;
-    private JButton btnTrangSau;
-    private JLabel lblTrang;
     private boolean dangCapNhatBoLoc = false;
 
     public QuanLyManHinhQuanLySanPham() {
@@ -124,12 +122,12 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     }
 
     private void khoiTaoGiaoDien() {
-        setLayout(new BorderLayout(0, 14));
+        setLayout(new BorderLayout(0, 10));
         setBackground(MAU_NEN_TRANG);
-        setBorder(new EmptyBorder(18, 24, 22, 24));
+        setBorder(new EmptyBorder(12, 24, 14, 24));
 
         // Phần đầu gồm: Hàng tiêu đề + nút chức năng, bên dưới là thẻ tìm kiếm & bộ lọc
-        JPanel khuVucTren = new JPanel(new BorderLayout(0, 14));
+        JPanel khuVucTren = new JPanel(new BorderLayout(0, 10));
         khuVucTren.setOpaque(false);
         khuVucTren.add(taoHangTieuDeVaNutChucNang(), BorderLayout.NORTH);
         khuVucTren.add(taoTheTimKiemVaBoLoc(), BorderLayout.CENTER);
@@ -175,7 +173,7 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     private JPanel taoTheTimKiemVaBoLoc() {
         TheBoGoc the = new TheBoGoc(14, MAU_THE_TRANG, MAU_VIEN_THE);
         the.setLayout(new GridBagLayout());
-        the.setBorder(new EmptyBorder(12, 14, 12, 14));
+        the.setBorder(new EmptyBorder(9, 14, 9, 14));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridy = 0;
@@ -295,7 +293,7 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         dauThe.setOpaque(false);
         dauThe.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, MAU_KE_BANG),
-                new EmptyBorder(14, 18, 12, 18)
+                new EmptyBorder(10, 18, 10, 18)
         ));
 
         JLabel lblTieuDeBang = new JLabel("Danh Sách Phụ Tùng & Vật Tư");
@@ -326,7 +324,7 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         };
 
         bangSanPham = new JTable(moHinhBang);
-        bangSanPham.setRowHeight(41);
+        bangSanPham.setRowHeight(35);
         bangSanPham.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         bangSanPham.setForeground(MAU_CHU_CHINH);
         bangSanPham.setBackground(Color.WHITE);
@@ -338,11 +336,12 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         bangSanPham.setGridColor(MAU_KE_BANG);
         bangSanPham.setIntercellSpacing(new Dimension(0, 1));
         bangSanPham.setFillsViewportHeight(true);
+        bangSanPham.setPreferredScrollableViewportSize(new Dimension(0, KICH_THUOC_TRANG * 35));
 
         // Tuỳ chỉnh thanh tiêu đề cột (nền chuyển sắc xám bạc nhẹ giống ảnh mẫu)
         JTableHeader header = bangSanPham.getTableHeader();
         header.setReorderingAllowed(false);
-        header.setPreferredSize(new Dimension(0, 40));
+        header.setPreferredSize(new Dimension(0, 36));
         header.setDefaultRenderer(new BoVeTieuDeBang());
 
         // Độ rộng & bộ vẽ từng cột
@@ -397,43 +396,13 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         JScrollPane cuonBang = new JScrollPane(bangSanPham);
         cuonBang.setBorder(BorderFactory.createEmptyBorder(0, 1, 1, 1));
         cuonBang.getViewport().setBackground(Color.WHITE);
+        ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangSanPham, KICH_THUOC_TRANG);
 
-        JPanel dieuHuongTrang = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
-        dieuHuongTrang.setOpaque(false);
-        btnTrangTruoc = new JButton("Previous");
-        btnTrangSau = new JButton("Next");
-        for (JButton nut : List.of(btnTrangTruoc, btnTrangSau)) {
-            nut.setFont(new Font("Segoe UI", Font.BOLD, 12));
-            nut.setForeground(MAU_XANH_DAM);
-            nut.setBackground(Color.WHITE);
-            nut.setFocusPainted(false);
-            nut.setBorder(BorderFactory.createCompoundBorder(
-                    BorderFactory.createLineBorder(MAU_VIEN_THE),
-                    new EmptyBorder(5, 12, 5, 12)
-            ));
-        }
-        lblTrang = new JLabel("Trang 1 / 1");
-        lblTrang.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        lblTrang.setForeground(MAU_CHU_PHU);
-        btnTrangTruoc.addActionListener(e -> {
-            if (currentPage > 1) {
-                currentPage--;
-                taiTrangSanPham();
-            }
-        });
-        btnTrangSau.addActionListener(e -> {
-            if (currentPage < totalPages) {
-                currentPage++;
-                taiTrangSanPham();
-            }
-        });
-        dieuHuongTrang.add(btnTrangTruoc);
-        dieuHuongTrang.add(lblTrang);
-        dieuHuongTrang.add(btnTrangSau);
+        thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "sản phẩm", trang -> taiTrangSanPham());
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);
-        the.add(dieuHuongTrang, BorderLayout.SOUTH);
+        the.add(thanhPhanTrang, BorderLayout.SOUTH);
         return the;
     }
 
@@ -496,14 +465,13 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
             }
             cboDanhMuc.setModel(modelDM);
             cboDanhMuc.setSelectedItem(mucCanChonLai);
+
+            // Thay thế việc gọi sanPhamBUS.layTatCa() toàn bảng bằng layDanhSachQuanLyPhanTrang(..., 13)
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Lỗi tải danh mục sản phẩm", JOptionPane.ERROR_MESSAGE);
-            return;
+            danhSachGoc = new ArrayList<>();
         } finally {
             dangCapNhatBoLoc = false;
         }
-        currentPage = 1;
         apDungBoLoc();
     }
 
@@ -524,14 +492,10 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     }
 
     private void apDungBoLoc() {
-        String tuKhoa = txtTimKiem.getText();
-        if (tuKhoa == null || PLACEHOLDER_TIM_KIEM.equals(tuKhoa)) {
-            tuKhoa = "";
+        if (thanhPhanTrang != null) {
+            thanhPhanTrang.datTrang(1);
         }
-        LuaChonDanhMuc luaChonDM = (LuaChonDanhMuc) cboDanhMuc.getSelectedItem();
-        String maDanhMucLoc = luaChonDM != null ? luaChonDM.maDanhMuc() : null;
-        currentPage = 1;
-        taiTrangSanPham(tuKhoa, maDanhMucLoc);
+        taiTrangSanPham();
     }
 
     private void taiTrangSanPham() {
@@ -539,45 +503,58 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         if (tuKhoa == null || PLACEHOLDER_TIM_KIEM.equals(tuKhoa)) {
             tuKhoa = "";
         }
+        tuKhoa = tuKhoa.trim();
+
         LuaChonDanhMuc luaChonDM = (LuaChonDanhMuc) cboDanhMuc.getSelectedItem();
-        taiTrangSanPham(tuKhoa, luaChonDM != null ? luaChonDM.maDanhMuc() : null);
-    }
-
-    private void taiTrangSanPham(String tuKhoa, String maDanhMucLoc) {
-        int loaiTonKho = cboTonKho.getSelectedIndex();
+        String maDanhMucLoc = luaChonDM != null ? luaChonDM.maDanhMuc() : null;
+        int chiSoTonKho = cboTonKho.getSelectedIndex();
         int chiSoTrangThai = cboTrangThai.getSelectedIndex();
-        Boolean trangThai = chiSoTrangThai == 1 ? Boolean.TRUE
-                : chiSoTrangThai == 2 ? Boolean.FALSE : null;
-        try {
-            int tongSo = sanPhamBUS.demTongSanPham(tuKhoa, maDanhMucLoc, loaiTonKho, trangThai);
-            totalPages = Math.max(1, (int) Math.ceil(tongSo / (double) KICH_THUOC_TRANG));
-            currentPage = Math.min(currentPage, totalPages);
-            List<SanPham> trangHienTai = sanPhamBUS.timKiemVaPhanTrang(
-                    tuKhoa, maDanhMucLoc, loaiTonKho, trangThai, currentPage, KICH_THUOC_TRANG);
+        Boolean trangThaiLoc = chiSoTrangThai == 1 ? Boolean.TRUE
+                : (chiSoTrangThai == 2 ? Boolean.FALSE : null);
 
-            danhSachHienThi.clear();
-            moHinhBang.setRowCount(0);
-            for (SanPham sp : trangHienTai) {
-                danhSachHienThi.add(sp);
-                String tenDanhMuc = sp.getDanhMucSanPham() != null
-                        ? sp.getDanhMucSanPham().getTenDanhMuc() : "";
-                moHinhBang.addRow(new Object[]{
-                        sp.getMaSanPham(),
-                        sp.getTenSanPham(),
-                        tenDanhMuc,
-                        sp.getDonViTinh(),
-                        dinhDangTien.format(Math.round(sp.getDonGiaBan())) + " đ",
-                        sp.getSoLuongTon(),
-                        sp.isTrangThai() ? "\u2022 Đang bán" : "\u2022 Ngừng bán"
-                });
+        int trang = thanhPhanTrang != null ? thanhPhanTrang.getTrangHienTai() : 1;
+        int tongBanGhi;
+        List<SanPham> dsTrang;
+        try {
+            tongBanGhi = sanPhamBUS.demTheoDieuKien(tuKhoa, maDanhMucLoc, chiSoTonKho, trangThaiLoc);
+            int tongTrang = Math.max(1, (int) Math.ceil((double) tongBanGhi / KICH_THUOC_TRANG));
+            if (trang > tongTrang) {
+                trang = tongTrang;
+                if (thanhPhanTrang != null) {
+                    thanhPhanTrang.datTrang(trang);
+                }
             }
-            lblBadgeTongSo.setText("Tổng số: " + tongSo + " sản phẩm");
-            lblTrang.setText("Trang " + currentPage + " / " + totalPages);
-            btnTrangTruoc.setEnabled(currentPage > 1);
-            btnTrangSau.setEnabled(currentPage < totalPages);
+            dsTrang = sanPhamBUS.layDanhSachQuanLyPhanTrang(
+                    tuKhoa, maDanhMucLoc, chiSoTonKho, trangThaiLoc, trang, KICH_THUOC_TRANG);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(),
-                    "Lỗi tải sản phẩm", JOptionPane.ERROR_MESSAGE);
+            tongBanGhi = 0;
+            dsTrang = new ArrayList<>();
+        }
+
+        danhSachHienThi.clear();
+        moHinhBang.setRowCount(0);
+
+        for (SanPham sp : dsTrang) {
+            danhSachHienThi.add(sp);
+            String tenDanhMuc = (sp.getDanhMucSanPham() != null && sp.getDanhMucSanPham().getTenDanhMuc() != null)
+                    ? sp.getDanhMucSanPham().getTenDanhMuc()
+                    : "";
+            int ton = sp.getSoLuongTon();
+
+            moHinhBang.addRow(new Object[]{
+                    sp.getMaSanPham(),
+                    sp.getTenSanPham(),
+                    tenDanhMuc,
+                    sp.getDonViTinh(),
+                    dinhDangTien.format(Math.round(sp.getDonGiaBan())) + " đ",
+                    ton,
+                    sp.isTrangThai() ? "\u2022 Đang bán" : "\u2022 Ngừng bán"
+            });
+        }
+
+        lblBadgeTongSo.setText("Tổng số: " + tongBanGhi + " sản phẩm");
+        if (thanhPhanTrang != null) {
+            thanhPhanTrang.capNhat(tongBanGhi, danhSachHienThi.size());
         }
     }
 

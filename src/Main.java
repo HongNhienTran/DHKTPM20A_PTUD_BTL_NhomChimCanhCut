@@ -1,6 +1,5 @@
 import ui.ManHinhDangNhap;
 import ui.ManHinhSplash;
-
 import javax.swing.SwingUtilities;
 
 public class Main {
