@@ -3,6 +3,7 @@ package entity;
 import enums.LoaiGiamGia;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.Objects;
 
 public class MaKhuyenMai {
@@ -43,7 +44,15 @@ public class MaKhuyenMai {
         if (maKhuyenMai == null || maKhuyenMai.trim().isEmpty()) {
             throw new IllegalArgumentException("Mã khuyến mãi (tên mã khuyến mãi) không được để trống");
         }
-        this.maKhuyenMai = maKhuyenMai.trim();
+        String maChuanHoa = maKhuyenMai.trim().toUpperCase(Locale.ROOT);
+        if (maChuanHoa.length() > 50) {
+            throw new IllegalArgumentException("Mã khuyến mãi không được vượt quá 50 ký tự");
+        }
+        if (!maChuanHoa.matches("^[A-Z0-9_-]+$")) {
+            throw new IllegalArgumentException(
+                    "Mã khuyến mãi chỉ được chứa chữ cái không dấu, chữ số, dấu gạch dưới hoặc gạch ngang");
+        }
+        this.maKhuyenMai = maChuanHoa;
     }
 
     public LoaiGiamGia getLoaiGiam() {
@@ -65,8 +74,8 @@ public class MaKhuyenMai {
     }
 
     public void setGiaTriGiam(double giaTriGiam) {
-        if (giaTriGiam < 0) {
-            throw new IllegalArgumentException("Giá trị giảm không được âm");
+        if (giaTriGiam <= 0) {
+            throw new IllegalArgumentException("Giá trị giảm phải lớn hơn 0");
         }
         if (this.loaiGiam == LoaiGiamGia.PHAN_TRAM && giaTriGiam > 100) {
             throw new IllegalArgumentException("Giá trị giảm theo phần trăm không được vượt quá 100%");
@@ -90,8 +99,10 @@ public class MaKhuyenMai {
     }
 
     public void setNgayBatDauApDung(LocalDateTime ngayBatDauApDung) {
-        if (ngayBatDauApDung != null && this.ngayHetHan != null
-                && this.ngayHetHan.isBefore(ngayBatDauApDung)) {
+        if (ngayBatDauApDung == null) {
+            throw new IllegalArgumentException("Ngày bắt đầu áp dụng không được null");
+        }
+        if (this.ngayHetHan != null && this.ngayHetHan.isBefore(ngayBatDauApDung)) {
             throw new IllegalArgumentException("Ngày bắt đầu áp dụng không được sau ngày hết hạn");
         }
         this.ngayBatDauApDung = ngayBatDauApDung;
@@ -102,8 +113,10 @@ public class MaKhuyenMai {
     }
 
     public void setNgayHetHan(LocalDateTime ngayHetHan) {
-        if (ngayHetHan != null && this.ngayBatDauApDung != null
-                && ngayHetHan.isBefore(this.ngayBatDauApDung)) {
+        if (ngayHetHan == null) {
+            throw new IllegalArgumentException("Ngày hết hạn không được null");
+        }
+        if (this.ngayBatDauApDung != null && ngayHetHan.isBefore(this.ngayBatDauApDung)) {
             throw new IllegalArgumentException("Ngày hết hạn không được trước ngày bắt đầu áp dụng");
         }
         this.ngayHetHan = ngayHetHan;
