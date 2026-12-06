@@ -96,7 +96,9 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     private final DanhMucSanPhamBUS danhMucBUS = new DanhMucSanPhamBUS();
     private final DecimalFormat dinhDangTien;
 
-    private List<SanPham> danhSachGoc = new ArrayList<>();
+    private static final int KICH_THUOC_TRANG = 15;
+    private int currentPage = 1;
+    private int totalPages = 1;
     private final List<SanPham> danhSachHienThi = new ArrayList<>();
 
     private JTextField txtTimKiem;
@@ -106,6 +108,9 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     private BadgeTongSo lblBadgeTongSo;
     private DefaultTableModel moHinhBang;
     private JTable bangSanPham;
+    private JButton btnTrangTruoc;
+    private JButton btnTrangSau;
+    private JLabel lblTrang;
     private boolean dangCapNhatBoLoc = false;
 
     public QuanLyManHinhQuanLySanPham() {
@@ -393,8 +398,42 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         cuonBang.setBorder(BorderFactory.createEmptyBorder(0, 1, 1, 1));
         cuonBang.getViewport().setBackground(Color.WHITE);
 
+        JPanel dieuHuongTrang = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 8));
+        dieuHuongTrang.setOpaque(false);
+        btnTrangTruoc = new JButton("Previous");
+        btnTrangSau = new JButton("Next");
+        for (JButton nut : List.of(btnTrangTruoc, btnTrangSau)) {
+            nut.setFont(new Font("Segoe UI", Font.BOLD, 12));
+            nut.setForeground(MAU_XANH_DAM);
+            nut.setBackground(Color.WHITE);
+            nut.setFocusPainted(false);
+            nut.setBorder(BorderFactory.createCompoundBorder(
+                    BorderFactory.createLineBorder(MAU_VIEN_THE),
+                    new EmptyBorder(5, 12, 5, 12)
+            ));
+        }
+        lblTrang = new JLabel("Trang 1 / 1");
+        lblTrang.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblTrang.setForeground(MAU_CHU_PHU);
+        btnTrangTruoc.addActionListener(e -> {
+            if (currentPage > 1) {
+                currentPage--;
+                taiTrangSanPham();
+            }
+        });
+        btnTrangSau.addActionListener(e -> {
+            if (currentPage < totalPages) {
+                currentPage++;
+                taiTrangSanPham();
+            }
+        });
+        dieuHuongTrang.add(btnTrangTruoc);
+        dieuHuongTrang.add(lblTrang);
+        dieuHuongTrang.add(btnTrangSau);
+
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);
+        the.add(dieuHuongTrang, BorderLayout.SOUTH);
         return the;
     }
 
@@ -457,13 +496,14 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
             }
             cboDanhMuc.setModel(modelDM);
             cboDanhMuc.setSelectedItem(mucCanChonLai);
-
-            danhSachGoc = sanPhamBUS.layTatCa();
         } catch (Exception ex) {
-            danhSachGoc = new ArrayList<>();
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Lỗi tải danh mục sản phẩm", JOptionPane.ERROR_MESSAGE);
+            return;
         } finally {
             dangCapNhatBoLoc = false;
         }
+        currentPage = 1;
         apDungBoLoc();
     }
 
@@ -488,69 +528,57 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         if (tuKhoa == null || PLACEHOLDER_TIM_KIEM.equals(tuKhoa)) {
             tuKhoa = "";
         }
-        tuKhoa = tuKhoa.trim().toLowerCase(Locale.ROOT);
-
         LuaChonDanhMuc luaChonDM = (LuaChonDanhMuc) cboDanhMuc.getSelectedItem();
         String maDanhMucLoc = luaChonDM != null ? luaChonDM.maDanhMuc() : null;
-        int chiSoTonKho = cboTonKho.getSelectedIndex();
-        int chiSoTrangThai = cboTrangThai.getSelectedIndex();
+        currentPage = 1;
+        taiTrangSanPham(tuKhoa, maDanhMucLoc);
+    }
 
-        danhSachHienThi.clear();
-        moHinhBang.setRowCount(0);
-
-        for (SanPham sp : danhSachGoc) {
-            // 1. Lọc theo từ khoá (Mã SP, Tên sản phẩm, ĐVT)
-            if (!tuKhoa.isEmpty()) {
-                String ma = sp.getMaSanPham() != null ? sp.getMaSanPham().toLowerCase(Locale.ROOT) : "";
-                String ten = sp.getTenSanPham() != null ? sp.getTenSanPham().toLowerCase(Locale.ROOT) : "";
-                String dvt = sp.getDonViTinh() != null ? sp.getDonViTinh().toLowerCase(Locale.ROOT) : "";
-                if (!ma.contains(tuKhoa) && !ten.contains(tuKhoa) && !dvt.contains(tuKhoa)) {
-                    continue;
-                }
-            }
-
-            // 2. Lọc theo Danh mục
-            if (maDanhMucLoc != null) {
-                String maDM = sp.getDanhMucSanPham() != null ? sp.getDanhMucSanPham().getMaDanhMuc() : null;
-                if (!maDanhMucLoc.equals(maDM)) {
-                    continue;
-                }
-            }
-
-            // 3. Lọc theo Tồn kho
-            int ton = sp.getSoLuongTon();
-            if (chiSoTonKho == 1 && ton <= 0) {
-                continue;
-            } else if (chiSoTonKho == 2 && !(ton > 0 && ton <= Math.max(5, sp.getSoLuongTonToiThieu()))) {
-                continue;
-            } else if (chiSoTonKho == 3 && ton != 0) {
-                continue;
-            }
-
-            // 4. Lọc theo Trạng thái
-            if (chiSoTrangThai == 1 && !sp.isTrangThai()) {
-                continue;
-            } else if (chiSoTrangThai == 2 && sp.isTrangThai()) {
-                continue;
-            }
-
-            danhSachHienThi.add(sp);
-            String tenDanhMuc = (sp.getDanhMucSanPham() != null && sp.getDanhMucSanPham().getTenDanhMuc() != null)
-                    ? sp.getDanhMucSanPham().getTenDanhMuc()
-                    : "";
-
-            moHinhBang.addRow(new Object[]{
-                    sp.getMaSanPham(),
-                    sp.getTenSanPham(),
-                    tenDanhMuc,
-                    sp.getDonViTinh(),
-                    dinhDangTien.format(Math.round(sp.getDonGiaBan())) + " đ",
-                    ton,
-                    sp.isTrangThai() ? "\u2022 Đang bán" : "\u2022 Ngừng bán"
-            });
+    private void taiTrangSanPham() {
+        String tuKhoa = txtTimKiem.getText();
+        if (tuKhoa == null || PLACEHOLDER_TIM_KIEM.equals(tuKhoa)) {
+            tuKhoa = "";
         }
+        LuaChonDanhMuc luaChonDM = (LuaChonDanhMuc) cboDanhMuc.getSelectedItem();
+        taiTrangSanPham(tuKhoa, luaChonDM != null ? luaChonDM.maDanhMuc() : null);
+    }
 
-        lblBadgeTongSo.setText("Tổng số: " + danhSachHienThi.size() + " sản phẩm");
+    private void taiTrangSanPham(String tuKhoa, String maDanhMucLoc) {
+        int loaiTonKho = cboTonKho.getSelectedIndex();
+        int chiSoTrangThai = cboTrangThai.getSelectedIndex();
+        Boolean trangThai = chiSoTrangThai == 1 ? Boolean.TRUE
+                : chiSoTrangThai == 2 ? Boolean.FALSE : null;
+        try {
+            int tongSo = sanPhamBUS.demTongSanPham(tuKhoa, maDanhMucLoc, loaiTonKho, trangThai);
+            totalPages = Math.max(1, (int) Math.ceil(tongSo / (double) KICH_THUOC_TRANG));
+            currentPage = Math.min(currentPage, totalPages);
+            List<SanPham> trangHienTai = sanPhamBUS.timKiemVaPhanTrang(
+                    tuKhoa, maDanhMucLoc, loaiTonKho, trangThai, currentPage, KICH_THUOC_TRANG);
+
+            danhSachHienThi.clear();
+            moHinhBang.setRowCount(0);
+            for (SanPham sp : trangHienTai) {
+                danhSachHienThi.add(sp);
+                String tenDanhMuc = sp.getDanhMucSanPham() != null
+                        ? sp.getDanhMucSanPham().getTenDanhMuc() : "";
+                moHinhBang.addRow(new Object[]{
+                        sp.getMaSanPham(),
+                        sp.getTenSanPham(),
+                        tenDanhMuc,
+                        sp.getDonViTinh(),
+                        dinhDangTien.format(Math.round(sp.getDonGiaBan())) + " đ",
+                        sp.getSoLuongTon(),
+                        sp.isTrangThai() ? "\u2022 Đang bán" : "\u2022 Ngừng bán"
+                });
+            }
+            lblBadgeTongSo.setText("Tổng số: " + tongSo + " sản phẩm");
+            lblTrang.setText("Trang " + currentPage + " / " + totalPages);
+            btnTrangTruoc.setEnabled(currentPage > 1);
+            btnTrangSau.setEnabled(currentPage < totalPages);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(),
+                    "Lỗi tải sản phẩm", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void xuLyNhapThemTonKhoNhanh() {

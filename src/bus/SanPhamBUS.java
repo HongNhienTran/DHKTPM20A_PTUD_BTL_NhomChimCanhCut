@@ -38,6 +38,15 @@ public class SanPhamBUS {
         return sanPhamDAO.layTatCa();
     }
 
+    public List<SanPham> timKiemVaPhanTrang(String keyword, String maDanhMuc, int loaiTonKho,
+                                           Boolean trangThai, int page, int pageSize) {
+        return sanPhamDAO.timKiemVaPhanTrang(keyword, maDanhMuc, loaiTonKho, trangThai, page, pageSize);
+    }
+
+    public int demTongSanPham(String keyword, String maDanhMuc, int loaiTonKho, Boolean trangThai) {
+        return sanPhamDAO.demTongSanPham(keyword, maDanhMuc, loaiTonKho, trangThai);
+    }
+
     public List<SanPham> layTheoDanhMuc(String maDanhMuc) {
         if (maDanhMuc == null || maDanhMuc.trim().isEmpty()) {
             throw new IllegalArgumentException("Mã danh mục không được để trống");
@@ -123,4 +132,3 @@ public class SanPhamBUS {
         return sanPhamDAO.xoa(maSanPham.trim());
     }
 }
-

@@ -33,7 +33,7 @@ public class SanPhamDAO {
                 "sp.trang_thai AS sp_trang_thai, sp.anh_san_pham, " +
                 "dm.ma_danh_muc, dm.ten_danh_muc, dm.mo_ta, dm.trang_thai AS dm_trang_thai " +
                 "FROM san_pham sp JOIN danh_muc_san_pham dm ON sp.ma_danh_muc = dm.ma_danh_muc " +
-                "ORDER BY sp.ma_san_pham LIMIT 15";
+                "ORDER BY sp.ma_san_pham DESC";
         try (Connection con = ConnectDB.ketNoi();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -44,6 +44,102 @@ public class SanPhamDAO {
             throw new RuntimeException("Lỗi lấy danh sách sản phẩm", e);
         }
         return ds;
+    }
+
+    public List<SanPham> timKiemVaPhanTrang(String keyword, String maDanhMuc, int loaiTonKho,
+                                           Boolean trangThai, int page, int pageSize) {
+        List<SanPham> ds = new ArrayList<>();
+        List<Object> thamSoLoc = new ArrayList<>();
+        String dieuKien = taoDieuKienLoc(keyword, maDanhMuc, loaiTonKho, trangThai, thamSoLoc);
+        String sql = "SELECT sp.ma_san_pham, sp.ten_san_pham, sp.don_vi_tinh, sp.so_luong_ton, " +
+                "sp.so_luong_ton_toi_thieu, sp.gia_nhap, sp.don_gia_ban, sp.thue_vat, " +
+                "sp.trang_thai AS sp_trang_thai, sp.anh_san_pham, " +
+                "dm.ma_danh_muc, dm.ten_danh_muc, dm.mo_ta, dm.trang_thai AS dm_trang_thai " +
+                "FROM san_pham sp JOIN danh_muc_san_pham dm ON sp.ma_danh_muc = dm.ma_danh_muc " +
+                dieuKien +
+                (keyword != null && !keyword.trim().isEmpty()
+                        ? " ORDER BY CASE WHEN sp.ma_san_pham = ? THEN 0 " +
+                        "WHEN sp.ma_san_pham LIKE ? THEN 1 WHEN sp.ten_san_pham LIKE ? THEN 2 " +
+                        "ELSE 3 END, sp.ma_san_pham DESC"
+                        : " ORDER BY sp.ma_san_pham DESC") +
+                " LIMIT ? OFFSET ?";
+        int kichThuocTrang = Math.max(1, pageSize);
+        long offset = (long) (Math.max(1, page) - 1) * kichThuocTrang;
+        try (Connection con = ConnectDB.ketNoi();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            int viTri = ganThamSo(ps, thamSoLoc);
+            if (keyword != null && !keyword.trim().isEmpty()) {
+                String tuKhoa = keyword.trim();
+                ps.setString(viTri++, tuKhoa);
+                ps.setString(viTri++, tuKhoa + "%");
+                ps.setString(viTri++, tuKhoa + "%");
+            }
+            ps.setInt(viTri++, kichThuocTrang);
+            ps.setLong(viTri, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ds.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi tìm kiếm và phân trang sản phẩm", e);
+        }
+        return ds;
+    }
+
+    public int demTongSanPham(String keyword, String maDanhMuc, int loaiTonKho, Boolean trangThai) {
+        List<Object> thamSoLoc = new ArrayList<>();
+        String dieuKien = taoDieuKienLoc(keyword, maDanhMuc, loaiTonKho, trangThai, thamSoLoc);
+        String sql = "SELECT COUNT(*) FROM san_pham sp " + dieuKien;
+        try (Connection con = ConnectDB.ketNoi();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ganThamSo(ps, thamSoLoc);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi đếm tổng số sản phẩm", e);
+        }
+    }
+
+    private String taoDieuKienLoc(String keyword, String maDanhMuc, int loaiTonKho,
+                                  Boolean trangThai, List<Object> thamSo) {
+        List<String> dieuKien = new ArrayList<>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            String tuKhoa = "%" + keyword.trim() + "%";
+            dieuKien.add("(sp.ma_san_pham LIKE ? OR sp.ten_san_pham LIKE ? OR sp.don_vi_tinh LIKE ?)");
+            thamSo.add(tuKhoa);
+            thamSo.add(tuKhoa);
+            thamSo.add(tuKhoa);
+        }
+        if (maDanhMuc != null && !maDanhMuc.trim().isEmpty()) {
+            dieuKien.add("sp.ma_danh_muc = ?");
+            thamSo.add(maDanhMuc.trim());
+        }
+        if (loaiTonKho == 1) {
+            dieuKien.add("sp.so_luong_ton > 0");
+        } else if (loaiTonKho == 2) {
+            dieuKien.add("sp.so_luong_ton > 0 AND sp.so_luong_ton <= GREATEST(5, sp.so_luong_ton_toi_thieu)");
+        } else if (loaiTonKho == 3) {
+            dieuKien.add("sp.so_luong_ton = 0");
+        }
+        if (trangThai != null) {
+            dieuKien.add("sp.trang_thai = ?");
+            thamSo.add(trangThai);
+        }
+        return dieuKien.isEmpty() ? "" : "WHERE " + String.join(" AND ", dieuKien);
+    }
+
+    private int ganThamSo(PreparedStatement ps, List<Object> thamSo) throws SQLException {
+        int viTri = 1;
+        for (Object giaTri : thamSo) {
+            if (giaTri instanceof Boolean trangThai) {
+                ps.setBoolean(viTri++, trangThai);
+            } else {
+                ps.setObject(viTri++, giaTri);
+            }
+        }
+        return viTri;
     }
 
     public List<SanPham> timTheoDanhMuc(String maDanhMuc) {

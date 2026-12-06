@@ -1512,33 +1512,26 @@ public class LeTanManHinhBanHang extends JPanel {
             return;
         }
 
-        tuKhoa = tuKhoa.trim().toLowerCase(Locale.ROOT);
+        tuKhoa = tuKhoa.trim();
         popupGoiYSP.removeAll();
 
-        List<SanPham> ds = sanPhamBUS.layTatCa();
+        List<SanPham> ds = sanPhamBUS.timKiemVaPhanTrang(tuKhoa, null, 0, Boolean.TRUE, 1, 8);
         int dem = 0;
         for (SanPham sp : ds) {
-            if (!sp.isTrangThai()) continue;
-            String ma = sp.getMaSanPham() != null ? sp.getMaSanPham().toLowerCase(Locale.ROOT) : "";
-            String ten = sp.getTenSanPham() != null ? sp.getTenSanPham().toLowerCase(Locale.ROOT) : "";
-
-            if (ma.contains(tuKhoa) || ten.contains(tuKhoa)) {
-                JMenuItem item = new JMenuItem(
-                        String.format("[%s] %s  |  Giá: %s đ  |  Tồn: %d %s",
-                                sp.getMaSanPham(), sp.getTenSanPham(),
-                                dinhDangTien.format(Math.round(sp.getDonGiaBan())),
-                                sp.getSoLuongTon(), sp.getDonViTinh() != null ? sp.getDonViTinh() : "")
-                );
-                item.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-                item.addActionListener(e -> {
-                    themSanPhamVaoDonHienTai(sp);
-                    txtTimKiemSP.setText("");
-                    popupGoiYSP.setVisible(false);
-                });
-                popupGoiYSP.add(item);
-                dem++;
-                if (dem >= 8) break; // Giới hạn tối đa 8 gợi ý
-            }
+            JMenuItem item = new JMenuItem(
+                    String.format("[%s] %s  |  Giá: %s đ  |  Tồn: %d %s",
+                            sp.getMaSanPham(), sp.getTenSanPham(),
+                            dinhDangTien.format(Math.round(sp.getDonGiaBan())),
+                            sp.getSoLuongTon(), sp.getDonViTinh() != null ? sp.getDonViTinh() : "")
+            );
+            item.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            item.addActionListener(e -> {
+                themSanPhamVaoDonHienTai(sp);
+                txtTimKiemSP.setText("");
+                popupGoiYSP.setVisible(false);
+            });
+            popupGoiYSP.add(item);
+            dem++;
         }
 
         if (dem > 0) {
