@@ -5,11 +5,14 @@ import enums.NhienLieu;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class PhuongTien {
     public static final String REGEX_MA_PHUONG_TIEN =
             "PT-" + KhachHang.REGEX_MA_KHACH_HANG + "-(?!000)\\d{3}";
+    public static final String REGEX_BIEN_SO_XE =
+            "^[1-9][0-9][A-Z]{1,2}-([0-9]{3}\\.[0-9]{2}|[0-9]{4})$";
 
     private String maPhuongTien;
     private String bienSoXe;
@@ -75,7 +78,12 @@ public class PhuongTien {
         if (bienSoXe == null || bienSoXe.trim().isEmpty()) {
             throw new IllegalArgumentException("Biển số xe không được để trống");
         }
-        this.bienSoXe = bienSoXe.trim();
+        String bienSoChuan = bienSoXe.trim().toUpperCase(Locale.ROOT);
+        if (!bienSoChuan.matches(REGEX_BIEN_SO_XE)) {
+            throw new IllegalArgumentException(
+                    "Biển số xe không đúng định dạng Việt Nam (Ví dụ hợp lệ: 51F-123.45, 51LD-123.45 hoặc 51A-1234)");
+        }
+        this.bienSoXe = bienSoChuan;
     }
 
     public String getMauXe() {
