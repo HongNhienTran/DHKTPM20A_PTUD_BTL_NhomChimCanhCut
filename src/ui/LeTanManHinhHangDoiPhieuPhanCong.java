@@ -186,9 +186,9 @@ public class LeTanManHinhHangDoiPhieuPhanCong extends JDialog {
             String cmStr = (nhanVien.getChuyenMon() != null) ? " [" + nhanVien.getChuyenMon().getTenHienThi() + "]" : "";
             String trangThaiKTV = "";
             if (soViecDangLam == 0) {
-                trangThaiKTV = " 🟢 (Rảnh tay)";
+                trangThaiKTV = " (Rảnh tay)";
             } else if (soViecDangLam > 0) {
-                trangThaiKTV = " 🟡 (Đang có " + soViecDangLam + " việc)";
+                trangThaiKTV = " (Đang có " + soViecDangLam + " việc)";
             }
             return nhanVien.getHoTen() + " (" + nhanVien.getMaNhanVien() + ")" + cmStr + trangThaiKTV;
         }
@@ -458,7 +458,7 @@ public class LeTanManHinhHangDoiPhieuPhanCong extends JDialog {
                 return super.getCellEditor(row, column);
             }
         };
-        bangBaoGia.setRowHeight(38);
+        bangBaoGia.setRowHeight(52);
         bangBaoGia.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         bangBaoGia.setForeground(MAU_CHU_CHINH);
         bangBaoGia.setGridColor(new Color(235, 238, 242));
@@ -475,12 +475,12 @@ public class LeTanManHinhHangDoiPhieuPhanCong extends JDialog {
         // Cài đặt độ rộng cột
         TableColumnModel colModel = bangBaoGia.getColumnModel();
         colModel.getColumn(0).setPreferredWidth(90);  // Phân Loại
-        colModel.getColumn(1).setPreferredWidth(280); // Hạng Mục / Linh Kiện
+        colModel.getColumn(1).setPreferredWidth(250); // Hạng Mục / Linh Kiện
         colModel.getColumn(2).setPreferredWidth(55);  // SL
         colModel.getColumn(3).setPreferredWidth(120); // Đơn Giá
         colModel.getColumn(4).setPreferredWidth(135); // Thành Tiền
         colModel.getColumn(5).setPreferredWidth(85);  // Thuế VAT
-        colModel.getColumn(6).setPreferredWidth(280); // KTV Thực Hiện Nhiệm Vụ
+        colModel.getColumn(6).setPreferredWidth(370); // KTV Thực Hiện Nhiệm Vụ
 
         // Định dạng căn lề cho các cột
         DefaultTableCellRenderer canGiua = new DefaultTableCellRenderer();
@@ -525,25 +525,19 @@ public class LeTanManHinhHangDoiPhieuPhanCong extends JDialog {
         colModel.getColumn(6).setCellRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                JPanel cell = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 6));
-                cell.setOpaque(true);
-                cell.setBackground(isSelected ? table.getSelectionBackground() : (row % 2 == 0 ? Color.WHITE : new Color(248, 250, 252)));
-
+                JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, false, row, column);
                 boolean laDichVu = row < danhSachDongBaoGia.size() && "Dịch vụ".equals(danhSachDongBaoGia.get(row).getPhanLoai());
-                JLabel lblIcon = new JLabel(IconUtil.layIcon(laDichVu ? "user.png" : "check.png", 14, 14, laDichVu ? MAU_CHU_CHINH : MAU_CHU_PHU));
-                String text;
-                if (laDichVu) {
-                    text = (value != null) ? value.toString() : "Chưa chọn KTV";
-                } else {
-                    text = (value != null) ? value.toString() + " (Theo KTV dịch vụ)" : "-";
-                }
-                JLabel lblTen = new JLabel(text);
-                lblTen.setFont(new Font("Segoe UI", laDichVu ? Font.BOLD : Font.ITALIC, 12));
-                lblTen.setForeground(laDichVu ? MAU_CHU_CHINH : MAU_CHU_PHU);
-
-                cell.add(lblIcon);
-                cell.add(lblTen);
-                return cell;
+                String text = laDichVu
+                        ? (value != null ? value.toString() : "Chưa chọn KTV")
+                        : (value != null ? value.toString() + " (Theo KTV dịch vụ)" : "-");
+                lbl.setIcon(null);
+                lbl.setText(text);
+                lbl.setToolTipText(text);
+                lbl.setFont(new Font("Segoe UI", laDichVu ? Font.BOLD : Font.ITALIC, 12));
+                lbl.setForeground(laDichVu ? MAU_CHU_CHINH : MAU_CHU_PHU);
+                lbl.setBorder(new EmptyBorder(0, 8, 0, 4));
+                lbl.setBackground(isSelected ? table.getSelectionBackground() : (row % 2 == 0 ? Color.WHITE : new Color(248, 250, 252)));
+                return lbl;
             }
         });
 
