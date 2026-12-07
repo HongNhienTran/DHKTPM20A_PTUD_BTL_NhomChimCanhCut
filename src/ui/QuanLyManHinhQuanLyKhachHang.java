@@ -801,7 +801,6 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
                 txtSoDienThoai.requestFocus();
                 return;
             }
-
             KhachHang khMoi = new KhachHang();
             khMoi.setHoTen(hoTen);
             khMoi.setSoDienThoai(sdt);

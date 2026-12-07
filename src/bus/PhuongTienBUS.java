@@ -9,6 +9,7 @@ import entity.PhuongTien;
 import enums.NhienLieu;
 
 import java.util.List;
+import java.util.Locale;
 
 public class PhuongTienBUS {
     private final PhuongTienDAO phuongTienDAO = new PhuongTienDAO();
@@ -89,7 +90,8 @@ public class PhuongTienBUS {
         if (bienSoXe == null || bienSoXe.trim().isEmpty()) {
             return null;
         }
-        return phuongTienDAO.timTheoBienSo(bienSoXe.trim());
+        String bienSoChuan = bienSoXe.trim().toUpperCase(Locale.ROOT);
+        return phuongTienDAO.timTheoBienSo(bienSoChuan);
     }
 
     public boolean themPhuongTien(PhuongTien pt) {
@@ -102,9 +104,11 @@ public class PhuongTienBUS {
         if (hangXeDAO.timTheoMa(pt.getHangXe().getMaHangXe()) == null) {
             throw new IllegalArgumentException("Hãng xe không tồn tại: " + pt.getHangXe().getMaHangXe());
         }
-        PhuongTien trungBienSo = phuongTienDAO.timTheoBienSo(pt.getBienSoXe());
+        String bienSoChuan = pt.getBienSoXe().trim().toUpperCase(Locale.ROOT);
+        pt.setBienSoXe(bienSoChuan);
+        PhuongTien trungBienSo = phuongTienDAO.timTheoBienSo(bienSoChuan);
         if (trungBienSo != null) {
-            throw new IllegalArgumentException("Biển số xe đã tồn tại trong hệ thống: " + pt.getBienSoXe());
+            throw new IllegalArgumentException("Biển số xe đã tồn tại trong hệ thống: " + bienSoChuan);
         }
         if (pt.getMaPhuongTien() == null || pt.getMaPhuongTien().trim().isEmpty()) {
             pt.setMaPhuongTien(phatSinhMaPhuongTien(pt.getKhachHang().getMaKhachHang()));
@@ -121,7 +125,9 @@ public class PhuongTienBUS {
         if (phuongTienDAO.timTheoMa(pt.getMaPhuongTien()) == null) {
             throw new IllegalArgumentException("Không tìm thấy phương tiện có mã: " + pt.getMaPhuongTien());
         }
-        PhuongTien trungBienSo = phuongTienDAO.timTheoBienSo(pt.getBienSoXe());
+        String bienSoChuan = pt.getBienSoXe().trim().toUpperCase(Locale.ROOT);
+        pt.setBienSoXe(bienSoChuan);
+        PhuongTien trungBienSo = phuongTienDAO.timTheoBienSo(bienSoChuan);
         if (trungBienSo != null && !trungBienSo.getMaPhuongTien().equals(pt.getMaPhuongTien())) {
             throw new IllegalArgumentException("Biển số xe đã thuộc phương tiện khác ("
                     + trungBienSo.getMaPhuongTien() + ")");
