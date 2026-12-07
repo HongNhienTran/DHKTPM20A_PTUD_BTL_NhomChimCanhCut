@@ -45,7 +45,14 @@ public class BaoCaoThongKeBUS {
     }
 
     public int demTonKhoThap() {
-        return layDanhSachTonKhoThap(sanPhamDAO.layTatCa()).size();
+        List<SanPham> ds= sanPhamDAO.layTatCa();
+        int n =0;
+        for (SanPham sanPham : ds) {
+            if(sanPham.getSoLuongTon() <= sanPham.getSoLuongTonToiThieu()){
+                n++;
+            }
+        }
+        return n;
     }
 
     public Map<String, List<Double>> layDoanhThu7Ngay(LocalDate denNgay) {

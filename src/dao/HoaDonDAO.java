@@ -98,65 +98,75 @@ public class HoaDonDAO {
         }
     }
     public double[] layThongKeKpi() {
-        String sql = """
-                SELECT
-                    COUNT(*) AS tong_hd,
-                    SUM(CASE WHEN hd.trang_thai_thanh_toan = 'DA_THANH_TOAN' THEN 1 ELSE 0 END) AS da_tt,
-                    SUM(CASE WHEN hd.trang_thai_thanh_toan <> 'DA_THANH_TOAN' THEN 1 ELSE 0 END) AS cho_tt,
-                    COALESCE(SUM(CASE
-                        WHEN hd.trang_thai_thanh_toan = 'DA_THANH_TOAN' THEN
-                            GREATEST(0,
-                                COALESCE(ct.tien_hang, 0) + COALESCE(ct.thue, 0) -
-                                CASE
-                                    WHEN km.ma_khuyen_mai IS NOT NULL AND km.trang_thai = 1
-                                         AND COALESCE(ct.tien_hang, 0) >= km.gia_tri_toi_thieu_ap_dung THEN
-                                        LEAST(COALESCE(ct.tien_hang, 0),
-                                            GREATEST(0,
-                                                CASE
-                                                    WHEN km.loai_giam = 'PHAN_TRAM' THEN COALESCE(ct.tien_hang, 0) * (km.gia_tri_giam / 100.0)
-                                                    WHEN km.loai_giam = 'SO_TIEN' THEN km.gia_tri_giam
-                                                    ELSE 0
-                                                END
-                                            )
-                                        )
-                                    ELSE 0
-                                END
-                            )
-                        ELSE 0
-                    END), 0) AS tong_thu
-                FROM hoa_don hd
-                LEFT JOIN ma_khuyen_mai km ON hd.ma_khuyen_mai = km.ma_khuyen_mai
-                LEFT JOIN (
-                    SELECT cthd.ma_hoa_don,
-                           SUM(cthd.so_luong * cthd.don_gia) AS tien_hang,
-                           SUM(cthd.so_luong * cthd.don_gia *
-                               CASE
-                                   WHEN COALESCE(dv.thue_vat, sp.thue_vat, 0) > 1
-                                       THEN COALESCE(dv.thue_vat, sp.thue_vat, 0) / 100.0
-                                   ELSE COALESCE(dv.thue_vat, sp.thue_vat, 0)
-                               END
-                           ) AS thue
-                    FROM chi_tiet_hoa_don cthd
-                    LEFT JOIN dich_vu dv ON cthd.loai_hang_muc = 'DICH_VU' AND cthd.ma_dich_vu = dv.ma_dich_vu
-                    LEFT JOIN san_pham sp ON cthd.loai_hang_muc = 'SAN_PHAM' AND cthd.ma_san_pham = sp.ma_san_pham
-                    GROUP BY cthd.ma_hoa_don
-                ) ct ON hd.ma_hoa_don = ct.ma_hoa_don
-                """;
-        try (Connection con = ConnectDB.ketNoi();
-             PreparedStatement ps = con.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) {
-                return new double[]{
-                        rs.getDouble("tong_hd"),
-                        rs.getDouble("da_tt"),
-                        rs.getDouble("cho_tt"),
-                        rs.getDouble("tong_thu")
-                };
-            }
+        try (Connection con = ConnectDB.ketNoi()) {
+            return new double[]{
+                    demTongHoaDon(con),
+                    demHoaDonDaThanhToan(con),
+                    demHoaDonChoThanhToan(con),
+                    tinhTongThu(con)
+            };
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi thống kê KPI hóa đơn", e);
         }
-        return new double[]{0, 0, 0, 0};
+    }
+
+    // 1. Tổng số hóa đơn
+    private double demTongHoaDon(Connection con) throws SQLException {
+        return layMotSo(con, "SELECT COUNT(*) FROM hoa_don");
+    }
+
+    // 2. Số hóa đơn đã thanh toán
+    private double demHoaDonDaThanhToan(Connection con) throws SQLException {
+        return layMotSo(con,
+                "SELECT COUNT(*) FROM hoa_don WHERE trang_thai_thanh_toan = 'DA_THANH_TOAN'");
+    }
+
+    // 3. Số hóa đơn chờ thanh toán
+    private double demHoaDonChoThanhToan(Connection con) throws SQLException {
+        return layMotSo(con,
+                "SELECT COUNT(*) FROM hoa_don WHERE trang_thai_thanh_toan <> 'DA_THANH_TOAN'");
+    }
+
+    // 4. Tổng thu = tổng (tiền hàng + thuế - giảm giá) của các hóa đơn đã thanh toán
+    private double tinhTongThu(Connection con) throws SQLException {
+        String sql = """
+                WITH tong AS (
+                    SELECT hd.ma_hoa_don, hd.ma_khuyen_mai,
+                           SUM(ct.so_luong * ct.don_gia) AS tien_hang,
+                           SUM(ct.so_luong * ct.don_gia * COALESCE(dv.thue_vat, sp.thue_vat, 0) / 100) AS thue
+                    FROM chi_tiet_hoa_don ct
+                    JOIN hoa_don hd       ON ct.ma_hoa_don = hd.ma_hoa_don
+                    LEFT JOIN dich_vu dv  ON ct.ma_dich_vu = dv.ma_dich_vu
+                    LEFT JOIN san_pham sp ON ct.ma_san_pham = sp.ma_san_pham
+                    GROUP BY hd.ma_hoa_don, hd.ma_khuyen_mai
+                ),
+                giam AS (
+                    SELECT t.ma_hoa_don, t.tien_hang, t.thue,
+                           CASE
+                               WHEN km.trang_thai = 1 AND t.tien_hang >= km.gia_tri_toi_thieu_ap_dung
+                               THEN LEAST(t.tien_hang,
+                                          CASE km.loai_giam
+                                              WHEN 'PHAN_TRAM' THEN t.tien_hang * km.gia_tri_giam / 100
+                                              WHEN 'SO_TIEN'   THEN km.gia_tri_giam
+                                              ELSE 0
+                                          END)
+                               ELSE 0
+                           END AS giam_gia
+                    FROM tong t
+                    LEFT JOIN ma_khuyen_mai km ON km.ma_khuyen_mai = t.ma_khuyen_mai
+                )
+                SELECT SUM(tien_hang + thue - giam_gia)
+                FROM giam;
+            """;
+        return layMotSo(con, sql);
+    }
+
+    // Hàm dùng chung: chạy câu SQL trả về đúng 1 số ở cột đầu tiên
+    private double layMotSo(Connection con, String sql) throws SQLException {
+        try (PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getDouble(1) : 0;
+        }
     }
 
     private String xayDungDieuKienLoc(String tuKhoa, LoaiHoaDon loai, TrangThaiThanhToan trangThai,
