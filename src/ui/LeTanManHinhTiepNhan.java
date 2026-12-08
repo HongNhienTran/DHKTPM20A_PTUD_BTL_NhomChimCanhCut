@@ -213,10 +213,10 @@ public class LeTanManHinhTiepNhan extends JPanel {
         lblSoDangSuaChua = new JLabel("0 xe");
         lblSoHoanThanh = new JLabel("0 xe");
 
-        hang.add(taoTheChiSo("history.png", "Chờ Kiểm Tra Chẩn Đoán", lblSoChoKiemTra, new Color(37, 99, 235), new Color(239, 246, 255)));
-        hang.add(taoTheChiSo("search.png", "Đang Kiểm Tra & Báo Giá", lblSoDangKiemTra, new Color(217, 119, 6), new Color(254, 243, 199)));
-        hang.add(taoTheChiSo("service.png", "Đang Sửa Chữa Tại Xưởng", lblSoDangSuaChua, new Color(234, 88, 12), new Color(255, 237, 213)));
-        hang.add(taoTheChiSo("save.png", "Hoàn Thành Chờ Bàn Giao", lblSoHoanThanh, new Color(16, 185, 129), new Color(236, 253, 245)));
+        hang.add(taoTheChiSo("history.png", "Đang kiểm tra", lblSoChoKiemTra, new Color(37, 99, 235), new Color(239, 246, 255)));
+        hang.add(taoTheChiSo("search.png", "Chờ xác nhận báo giá", lblSoDangKiemTra, new Color(217, 119, 6), new Color(254, 243, 199)));
+        hang.add(taoTheChiSo("service.png", "Đang sửa chữa", lblSoDangSuaChua, new Color(234, 88, 12), new Color(255, 237, 213)));
+        hang.add(taoTheChiSo("save.png", "Hoàn thành", lblSoHoanThanh, new Color(16, 185, 129), new Color(236, 253, 245)));
 
         return hang;
     }
@@ -382,7 +382,6 @@ public class LeTanManHinhTiepNhan extends JPanel {
 
         cboLocTrangThai = new JComboBox<>(new String[]{
                 "Tất cả trạng thái",
-                "Chờ kiểm tra",
                 "Đang kiểm tra",
                 "Chờ xác nhận báo giá",
                 "Đang sửa chữa",
@@ -458,10 +457,10 @@ public class LeTanManHinhTiepNhan extends JPanel {
     private void capNhatCacChiSoTongQuan() {
         int[] kpi = phieuTiepNhanBUS.layThongKeKpi();
         lblTiepNhanHomNayPill.setText("Tiếp nhận hôm nay: " + kpi[0] + " xe");
-        lblSoChoKiemTra.setText("0 xe");
-        lblSoDangKiemTra.setText(kpi[1] + " xe");
-        lblSoDangSuaChua.setText(kpi[2] + " xe");
-        lblSoHoanThanh.setText(kpi[3] + " xe");
+        lblSoChoKiemTra.setText(kpi[1] + " xe");
+        lblSoDangKiemTra.setText(kpi[2] + " xe");
+        lblSoDangSuaChua.setText(kpi[3] + " xe");
+        lblSoHoanThanh.setText(kpi[4] + " xe");
     }
 
     private void locVaHienThiDuLieu() {
@@ -713,10 +712,10 @@ public class LeTanManHinhTiepNhan extends JPanel {
             Color bg = new Color(241, 245, 249);
             Color fg = MAU_CHU_PHU;
 
-            if (text.contains("Chờ kiểm tra")) {
+            if (text.contains("Đang kiểm tra")) {
                 bg = new Color(239, 246, 255);
                 fg = new Color(37, 99, 235);
-            } else if (text.contains("Đang kiểm tra") || text.contains("báo giá")) {
+            } else if (text.contains("Chờ xác nhận báo giá")) {
                 bg = new Color(254, 243, 199);
                 fg = new Color(217, 119, 6);
             } else if (text.contains("Đang sửa chữa")) {

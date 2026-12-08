@@ -2,6 +2,7 @@ package ui;
 
 import bus.DichVuBUS;
 import entity.DichVu;
+import enums.ChuyenMon;
 import util.IconUtil;
 import util.ThanhPhanTrang;
 
@@ -257,10 +258,11 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
         dauThe.add(lblTieuDeBang, BorderLayout.WEST);
         dauThe.add(lblBadgeTongSo, BorderLayout.EAST);
 
-        // Mô hình 6 cột chuẩn theo ảnh mẫu
+        // Mô hình 7 cột (bổ sung Chuyên Môn)
         String[] tenCot = {
                 "Mã DV",
                 "Tên Dịch Vụ",
+                "Chuyên Môn",
                 "Mô Tả Kỹ Thuật",
                 "Đơn Giá",
                 "VAT",
@@ -295,12 +297,13 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
         header.setDefaultRenderer(new BoVeTieuDeBang());
 
         TableColumnModel cotModel = bangDichVu.getColumnModel();
-        cotModel.getColumn(0).setPreferredWidth(105);
-        cotModel.getColumn(1).setPreferredWidth(250);
-        cotModel.getColumn(2).setPreferredWidth(410);
-        cotModel.getColumn(3).setPreferredWidth(145);
-        cotModel.getColumn(4).setPreferredWidth(95);
-        cotModel.getColumn(5).setPreferredWidth(145);
+        cotModel.getColumn(0).setPreferredWidth(90);
+        cotModel.getColumn(1).setPreferredWidth(220);
+        cotModel.getColumn(2).setPreferredWidth(195);
+        cotModel.getColumn(3).setPreferredWidth(315);
+        cotModel.getColumn(4).setPreferredWidth(135);
+        cotModel.getColumn(5).setPreferredWidth(80);
+        cotModel.getColumn(6).setPreferredWidth(135);
 
         BoVeODichVu rendererO = new BoVeODichVu();
         for (int i = 0; i < cotModel.getColumnCount(); i++) {
@@ -454,6 +457,7 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
             moHinhBang.addRow(new Object[]{
                     dv.getMaDichVu(),
                     dv.getTenDichVu(),
+                    dv.getChuyenMon() != null ? dv.getChuyenMon().getTenHienThi() : "Chưa phân loại",
                     dv.getMoTa() != null ? dv.getMoTa() : "",
                     dinhDangTien.format(Math.round(dv.getDonGia())) + " đ",
                     String.format(Locale.US, "%.1f%%", dv.getThueVAT()),
@@ -575,6 +579,10 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
         dinhDangSpinnerSo(spnDonGia, "#,##0");
         dinhDangSpinnerSo(spnThueVAT, "#0.0");
 
+        JComboBox<ChuyenMon> cboChuyenMon = new JComboBox<>(ChuyenMon.values());
+        cboChuyenMon.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cboChuyenMon.setPreferredSize(new Dimension(200, 36));
+
         JComboBox<String> cboTrangThaiDV = new JComboBox<>(new String[]{"Đang áp dụng", "Ngừng áp dụng"});
         cboTrangThaiDV.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         cboTrangThaiDV.setPreferredSize(new Dimension(200, 36));
@@ -584,6 +592,9 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
             txtMoTa.setText(dvCanSua.getMoTa() != null ? dvCanSua.getMoTa() : "");
             spnDonGia.setValue(dvCanSua.getDonGia());
             spnThueVAT.setValue(dvCanSua.getThueVAT());
+            if (dvCanSua.getChuyenMon() != null) {
+                cboChuyenMon.setSelectedItem(dvCanSua.getChuyenMon());
+            }
             cboTrangThaiDV.setSelectedIndex(dvCanSua.isTrangThai() ? 0 : 1);
         }
 
@@ -598,8 +609,14 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
         gbc.weightx = 1.0;
         form.add(hangGiaVat, gbc);
 
+        JPanel hangChuyenMonTrangThai = taoHangHaiCot("Chuyên môn (*):", cboChuyenMon, "Trạng thái:", cboTrangThaiDV);
+        gbc.gridx = 0;
+        gbc.gridy = 4;
+        gbc.gridwidth = 2;
+        gbc.weightx = 1.0;
+        form.add(hangChuyenMonTrangThai, gbc);
+
         gbc.gridwidth = 1;
-        themDongForm(form, gbc, 4, "Trạng thái:", cboTrangThaiDV);
 
         // Chân hộp thoại
         JPanel chanDialog = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));
@@ -616,6 +633,7 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
                 String moTa = txtMoTa.getText() != null ? txtMoTa.getText().trim() : "";
                 double donGia = ((Number) spnDonGia.getValue()).doubleValue();
                 double vat = ((Number) spnThueVAT.getValue()).doubleValue();
+                ChuyenMon chuyenMon = (ChuyenMon) cboChuyenMon.getSelectedItem();
                 boolean dangApDung = cboTrangThaiDV.getSelectedIndex() == 0;
 
                 if (laChinhSua) {
@@ -623,6 +641,7 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
                     dvCanSua.setMoTa(moTa);
                     dvCanSua.setDonGia(donGia);
                     dvCanSua.setThueVAT(vat);
+                    dvCanSua.setChuyenMon(chuyenMon);
                     dvCanSua.setTrangThai(dangApDung);
                     if (dichVuBUS.capNhatDichVu(dvCanSua)) {
                         lamMoiDuLieu();
@@ -634,6 +653,7 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
                     dvMoi.setMoTa(moTa);
                     dvMoi.setDonGia(donGia);
                     dvMoi.setThueVAT(vat);
+                    dvMoi.setChuyenMon(chuyenMon);
                     dvMoi.setTrangThai(dangApDung);
                     if (dichVuBUS.themDichVu(dvMoi)) {
                         lamMoiDuLieu();
@@ -1067,6 +1087,12 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
                 }
                 case 2 -> {
                     setHorizontalAlignment(SwingConstants.LEFT);
+                    setFont(new Font("Segoe UI", Font.BOLD, 12));
+                    setForeground(MAU_XANH_DAM);
+                    setBorder(new EmptyBorder(0, 12, 0, 12));
+                }
+                case 3 -> {
+                    setHorizontalAlignment(SwingConstants.LEFT);
                     setForeground(MAU_CHU_PHU);
                     setBorder(new EmptyBorder(0, 12, 0, 12));
                     String moTa = value != null ? value.toString() : "";
@@ -1074,18 +1100,18 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
                         setToolTipText(moTa);
                     }
                 }
-                case 3 -> {
+                case 4 -> {
                     setHorizontalAlignment(SwingConstants.RIGHT);
                     setFont(new Font("Segoe UI", Font.BOLD, 13));
                     setForeground(MAU_CAM_CHU_DAO);
                     setBorder(new EmptyBorder(0, 12, 0, 26));
                 }
-                case 4 -> {
+                case 5 -> {
                     setHorizontalAlignment(SwingConstants.CENTER);
                     setForeground(MAU_CHU_PHU);
                     setBorder(new EmptyBorder(0, 10, 0, 10));
                 }
-                case 5 -> {
+                case 6 -> {
                     setHorizontalAlignment(SwingConstants.CENTER);
                     setFont(new Font("Segoe UI", Font.BOLD, 12));
                     String chuoi = value != null ? value.toString() : "";

@@ -113,9 +113,10 @@ public class PhieuTiepNhanDAO {
         String sql = """
                 SELECT
                     SUM(CASE WHEN DATE(thoi_gian_tiep_nhan) = CURDATE() THEN 1 ELSE 0 END) AS hom_nay,
-                    SUM(CASE WHEN trang_thai IN ('DANG_KIEM_TRA', 'CHO_XAC_NHAN_BAO_GIA') THEN 1 ELSE 0 END) AS kiem_tra_bao_gia,
+                    SUM(CASE WHEN trang_thai = 'DANG_KIEM_TRA' THEN 1 ELSE 0 END) AS dang_kiem_tra,
+                    SUM(CASE WHEN trang_thai = 'CHO_XAC_NHAN_BAO_GIA' THEN 1 ELSE 0 END) AS cho_xac_nhan_bao_gia,
                     SUM(CASE WHEN trang_thai = 'DANG_SUA_CHUA' THEN 1 ELSE 0 END) AS dang_sua,
-                    SUM(CASE WHEN trang_thai IN ('HOAN_THANH', 'THANH_TOAN') THEN 1 ELSE 0 END) AS hoan_thanh
+                    SUM(CASE WHEN trang_thai = 'HOAN_THANH' THEN 1 ELSE 0 END) AS hoan_thanh
                 FROM phieu_tiep_nhan
                 """;
         try (Connection con = ConnectDB.ketNoi();
@@ -124,7 +125,8 @@ public class PhieuTiepNhanDAO {
             if (rs.next()) {
                 return new int[]{
                         rs.getInt("hom_nay"),
-                        rs.getInt("kiem_tra_bao_gia"),
+                        rs.getInt("dang_kiem_tra"),
+                        rs.getInt("cho_xac_nhan_bao_gia"),
                         rs.getInt("dang_sua"),
                         rs.getInt("hoan_thanh")
                 };
@@ -132,7 +134,7 @@ public class PhieuTiepNhanDAO {
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi thống kê KPI phiếu tiếp nhận", e);
         }
-        return new int[]{0, 0, 0, 0};
+        return new int[]{0, 0, 0, 0, 0};
     }
 
     public int demSoPhuongTienDangTaiXuong() {

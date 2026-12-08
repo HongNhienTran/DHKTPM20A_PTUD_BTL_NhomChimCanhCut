@@ -8,14 +8,20 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 
 abstract class QuanLyManHinhBaoCaoChiTiet extends JPanel {
     protected static final Color MAU_NEN = new Color(248, 250, 252);
@@ -47,8 +53,10 @@ abstract class QuanLyManHinhBaoCaoChiTiet extends JPanel {
         dauTrang.add(taoBoLoc(), BorderLayout.EAST);
 
         JTable bang = new JTable(moHinhBang);
-        bang.setRowHeight(28);
+        bang.setRowHeight(30);
+        bang.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         bang.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        bang.setDefaultRenderer(Object.class, new BoVeOBaoCao());
 
         add(dauTrang, BorderLayout.NORTH);
         add(new JScrollPane(bang), BorderLayout.CENTER);
@@ -116,4 +124,36 @@ abstract class QuanLyManHinhBaoCaoChiTiet extends JPanel {
     }
 
     protected abstract List<Object[]> layDuLieu(LocalDate tuNgay, LocalDate denNgay);
+
+    private static class BoVeOBaoCao extends DefaultTableCellRenderer {
+        private final DecimalFormat dinhDangSo;
+
+        BoVeOBaoCao() {
+            DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.of("vi", "VN"));
+            symbols.setGroupingSeparator('.');
+            dinhDangSo = new DecimalFormat("#,##0", symbols);
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            setBorder(new EmptyBorder(0, 10, 0, 10));
+            String tenCot = table.getColumnName(column);
+            if (value instanceof Number num) {
+                setHorizontalAlignment(SwingConstants.RIGHT);
+                if (tenCot != null && (tenCot.contains("%") || tenCot.toLowerCase(Locale.ROOT).contains("tỷ lệ"))) {
+                    setText(String.format(Locale.US, "%.1f%%", num.doubleValue()));
+                } else if (value instanceof Double || value instanceof Float) {
+                    setText(dinhDangSo.format(Math.round(num.doubleValue())) + " đ");
+                    setFont(getFont().deriveFont(Font.BOLD));
+                } else {
+                    setText(dinhDangSo.format(num.longValue()));
+                }
+            } else {
+                setHorizontalAlignment(SwingConstants.LEFT);
+            }
+            return this;
+        }
+    }
 }

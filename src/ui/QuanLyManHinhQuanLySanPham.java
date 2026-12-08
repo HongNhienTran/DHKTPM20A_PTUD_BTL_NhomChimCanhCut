@@ -4,6 +4,19 @@ import bus.DanhMucSanPhamBUS;
 import bus.SanPhamBUS;
 import entity.DanhMucSanPham;
 import entity.SanPham;
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.xssf.usermodel.XSSFColor;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import util.IconUtil;
 import util.ThanhPhanTrang;
 
@@ -637,14 +650,14 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
     }
 
     /**
-     * Hỗ trợ nhập danh sách sản phẩm từ file Excel lưu dạng CSV UTF-8 (hoặc tải file mẫu để nhập nhanh).
+     * Hỗ trợ nhập danh sách sản phẩm từ file Excel (.xlsx hoặc .csv UTF-8) và xuất file mẫu Excel (.xlsx).
      */
     private void xuLyNhapTuFileExcel() {
-        String[] luaChon = {"Chọn file dữ liệu (.csv)", "Tải file mẫu Excel (.csv)", "Đóng"};
+        String[] luaChon = {"Chọn file Excel (.xlsx / .csv)", "Tải file mẫu Excel (.xlsx)", "Đóng"};
         int kq = JOptionPane.showOptionDialog(
                 this,
                 """
-                        Hỗ trợ nhập hàng loạt sản phẩm & phụ tùng từ Excel (lưu dưới định dạng CSV UTF-8):
+                        Hỗ trợ nhập hàng loạt sản phẩm & phụ tùng từ file Excel (.xlsx hoặc .csv UTF-8):
                         Cấu trúc cột: Tên danh mục | Tên sản phẩm | ĐVT | Giá nhập | Đơn giá bán | Tồn kho | Trạng thái
                         (Hệ thống sẽ tự động tạo Danh mục mới nếu chưa tồn tại và phát sinh Mã SP chuẩn).
                         """,
@@ -657,7 +670,7 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         );
 
         if (kq == 1) {
-            xuatFileMauExcelCsv();
+            xuatFileMauExcel();
             return;
         }
         if (kq != 0) {
@@ -665,8 +678,8 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         }
 
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Chọn file Excel CSV (.csv)");
-        chooser.setFileFilter(new FileNameExtensionFilter("Excel CSV Files (*.csv)", "csv", "txt"));
+        chooser.setDialogTitle("Chọn file Excel (.xlsx, .xls hoặc .csv)");
+        chooser.setFileFilter(new FileNameExtensionFilter("Excel Files (*.xlsx, *.xls, *.csv)", "xlsx", "xls", "csv", "txt"));
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
@@ -680,17 +693,13 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
             mapDanhMucTheoTen.put(dm.getTenDanhMuc().trim().toLowerCase(Locale.ROOT), dm);
         }
 
-        try (BufferedReader br = new BufferedReader(
-                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-            String dong;
+        try {
+            List<String[]> danhSachDong = docDongTuFileExcelHoacCsv(file);
             boolean laDongDau = true;
-            while ((dong = br.readLine()) != null) {
-                dong = dong.replace("\uFEFF", "").trim();
-                if (dong.isEmpty()) {
+            for (String[] cot : danhSachDong) {
+                if (cot == null || laDongRong(cot)) {
                     continue;
                 }
-                String phanTach = dong.contains(";") ? ";" : ",";
-                String[] cot = dong.split(phanTach, -1);
 
                 // Bỏ qua dòng tiêu đề nếu cột đơn giá không phải là số
                 if (laDongDau) {
@@ -763,29 +772,164 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         }
     }
 
-    private void xuatFileMauExcelCsv() {
+    private List<String[]> docDongTuFileExcelHoacCsv(File file) throws Exception {
+        String tenFile = file.getName().toLowerCase(Locale.ROOT);
+        if (tenFile.endsWith(".xlsx") || tenFile.endsWith(".xls")) {
+            List<String[]> rows = new ArrayList<>();
+            DataFormatter formatter = new DataFormatter(Locale.US);
+            try (FileInputStream fis = new FileInputStream(file);
+                 Workbook workbook = WorkbookFactory.create(fis)) {
+                Sheet sheet = workbook.getSheetAt(0);
+                for (Row row : sheet) {
+                    int lastCol = Math.max(row.getLastCellNum(), 7);
+                    String[] values = new String[lastCol];
+                    for (int c = 0; c < lastCol; c++) {
+                        Cell cell = row.getCell(c, Row.MissingCellPolicy.RETURN_BLANK_AS_NULL);
+                        if (cell == null) {
+                            values[c] = "";
+                        } else if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.NUMERIC) {
+                            double val = cell.getNumericCellValue();
+                            values[c] = (val == Math.floor(val))
+                                    ? String.valueOf((long) val)
+                                    : String.valueOf(val);
+                        } else {
+                            values[c] = formatter.formatCellValue(cell).trim();
+                        }
+                    }
+                    rows.add(values);
+                }
+            }
+            return rows;
+        }
+        List<String[]> rows = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            String dong;
+            while ((dong = br.readLine()) != null) {
+                dong = dong.replace("\uFEFF", "").trim();
+                if (dong.isEmpty()) {
+                    continue;
+                }
+                String phanTach = dong.contains(";") ? ";" : ",";
+                rows.add(dong.split(phanTach, -1));
+            }
+        }
+        return rows;
+    }
+
+    private static boolean laDongRong(String[] cot) {
+        for (String o : cot) {
+            if (o != null && !o.trim().isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void xuatFileMauExcel() {
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Lưu file mẫu nhập sản phẩm (.csv)");
-        chooser.setSelectedFile(new File("mau_nhap_san_pham_pengu_garage.csv"));
+        chooser.setDialogTitle("Lưu file mẫu nhập sản phẩm (.xlsx)");
+        chooser.setSelectedFile(new File("mau_nhap_san_pham_pengu_garage.xlsx"));
         if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
         File fileDich = chooser.getSelectedFile();
-        if (!fileDich.getName().toLowerCase(Locale.ROOT).endsWith(".csv")) {
-            fileDich = new File(fileDich.getParentFile(), fileDich.getName() + ".csv");
+        if (!fileDich.getName().toLowerCase(Locale.ROOT).endsWith(".xlsx")) {
+            fileDich = new File(fileDich.getParentFile(), fileDich.getName() + ".xlsx");
         }
-        try (BufferedWriter bw = new BufferedWriter(
-                new OutputStreamWriter(new FileOutputStream(fileDich), StandardCharsets.UTF_8))) {
-            bw.write('\uFEFF'); // BOM để Microsoft Excel mở tiếng Việt đúng chuẩn UTF-8
-            bw.write("Tên danh mục,Tên sản phẩm,ĐVT,Giá nhập,Đơn giá bán,Tồn kho,Trạng thái");
-            bw.newLine();
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+             FileOutputStream fos = new FileOutputStream(fileDich)) {
+            Sheet sheet = workbook.createSheet("NhapSanPham");
+            sheet.createFreezePane(0, 1);
+
+            org.apache.poi.xssf.usermodel.XSSFFont headerFont = workbook.createFont();
+            headerFont.setFontName("Segoe UI");
+            headerFont.setFontHeightInPoints((short) 11);
+            headerFont.setBold(true);
+            headerFont.setColor(org.apache.poi.ss.usermodel.IndexedColors.WHITE.getIndex());
+
+            org.apache.poi.xssf.usermodel.XSSFCellStyle headerStyle = workbook.createCellStyle();
+            headerStyle.setFont(headerFont);
+            headerStyle.setFillForegroundColor(new XSSFColor(new byte[]{15, 41, 66}, null));
+            headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+            headerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            apDungVienMong(headerStyle);
+
+            org.apache.poi.xssf.usermodel.XSSFFont bodyFont = workbook.createFont();
+            bodyFont.setFontName("Segoe UI");
+            bodyFont.setFontHeightInPoints((short) 11);
+
+            CellStyle textStyle = workbook.createCellStyle();
+            textStyle.setFont(bodyFont);
+            textStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            apDungVienMong(textStyle);
+
+            CellStyle centerStyle = workbook.createCellStyle();
+            centerStyle.setFont(bodyFont);
+            centerStyle.setAlignment(HorizontalAlignment.CENTER);
+            centerStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            apDungVienMong(centerStyle);
+
+            CellStyle numberStyle = workbook.createCellStyle();
+            numberStyle.setFont(bodyFont);
+            numberStyle.setAlignment(HorizontalAlignment.RIGHT);
+            numberStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            numberStyle.setDataFormat(workbook.createDataFormat().getFormat("#,##0"));
+            apDungVienMong(numberStyle);
+
+            String[] headers = {"Tên danh mục", "Tên sản phẩm", "ĐVT", "Giá nhập", "Đơn giá bán", "Tồn kho", "Trạng thái"};
+            Object[][] sampleRows = {
+                    {"Phụ tùng động cơ", "Lọc gió điều hòa Toyota Vios", "Cái", 120000, 175000, 15, "Đang bán"},
+                    {"Dầu nhớt & dung dịch", "Dầu hộp số tự động ATF 1L", "Chai", 185000, 250000, 20, "Đang bán"},
+                    {"Điện & ắc quy", "Bóng đèn LED Philips H7", "Cái", 320000, 450000, 10, "Đang bán"},
+                    {"Chăm sóc & vật tư gara", "Dung dịch xịt vệ sinh phanh 500ml", "Chai", 75000, 115000, 12, "Đang bán"}
+            };
+
+            Row hdrRow = sheet.createRow(0);
+            hdrRow.setHeightInPoints(26);
+            for (int c = 0; c < headers.length; c++) {
+                Cell cell = hdrRow.createCell(c);
+                cell.setCellValue(headers[c]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            for (int r = 0; r < sampleRows.length; r++) {
+                Row row = sheet.createRow(r + 1);
+                row.setHeightInPoints(22);
+                for (int c = 0; c < sampleRows[r].length; c++) {
+                    Cell cell = row.createCell(c);
+                    Object val = sampleRows[r][c];
+                    if (val instanceof Number n) {
+                        cell.setCellValue(n.doubleValue());
+                        cell.setCellStyle(numberStyle);
+                    } else {
+                        cell.setCellValue(String.valueOf(val));
+                        cell.setCellStyle((c == 2 || c == 6) ? centerStyle : textStyle);
+                    }
+                }
+            }
+
+            int[] widths = {26 * 256, 38 * 256, 12 * 256, 16 * 256, 16 * 256, 12 * 256, 16 * 256};
+            for (int c = 0; c < widths.length; c++) {
+                sheet.setColumnWidth(c, widths[c]);
+            }
+
+            workbook.write(fos);
             JOptionPane.showMessageDialog(this,
-                    "Đã xuất file mẫu thành công tại:\n" + fileDich.getAbsolutePath(),
+                    "Đã xuất file mẫu Excel thành công tại:\n" + fileDich.getAbsolutePath(),
                     "Xuất file mẫu", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, "Lỗi ghi file mẫu: " + ex.getMessage(),
                     "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private static void apDungVienMong(CellStyle style) {
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
     }
 
     private static String lamSachO(String s) {

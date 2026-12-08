@@ -413,15 +413,15 @@ public class QuanLyManHinhBaoCaoThongKe extends JPanel {
             for (List<Double> values : duLieuChuoi.values()) {
                 tong += values.get(0);
             }
-            int size = Math.max(80, Math.min(getHeight() - 68, 145));
-            int x = 20;
+            int size = Math.max(76, Math.min(getHeight() - 68, Math.min(120, Math.max(76, getWidth() / 3 - 10))));
+            int x = 14;
             int y = 44;
             if (tong <= 0d) {
                 g.setColor(new Color(226, 232, 240));
                 g.fillOval(x, y, size, size);
                 g.setFont(new Font("Segoe UI", Font.PLAIN, 12));
                 g.setColor(MAU_CHU_PHU);
-                g.drawString("Chưa có dữ liệu phát sinh", x + size + 24, y + size / 2);
+                g.drawString("Chưa có dữ liệu phát sinh", x + size + 16, y + size / 2);
                 return;
             }
 
@@ -432,7 +432,7 @@ public class QuanLyManHinhBaoCaoThongKe extends JPanel {
                     MAU_CAM, new Color(37, 99, 235), new Color(16, 185, 129),
                     new Color(168, 85, 247), new Color(245, 158, 11), new Color(100, 116, 139)
             };
-            g.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            g.setFont(new Font("Segoe UI", Font.PLAIN, 11));
             for (Map.Entry<String, List<Double>> entry : duLieuChuoi.entrySet()) {
                 double val = entry.getValue().get(0);
                 Color c = mau[index % mau.length];
@@ -442,7 +442,7 @@ public class QuanLyManHinhBaoCaoThongKe extends JPanel {
                     g.fillArc(x, y, size, size, start, goc);
                     start += goc;
                 }
-                int lx = x + size + 20;
+                int lx = x + size + 14;
                 g.setColor(c);
                 g.fillRect(lx, legendY - 10, 10, 10);
                 g.setColor(MAU_XANH);
