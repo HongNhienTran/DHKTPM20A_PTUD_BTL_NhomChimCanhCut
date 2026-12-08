@@ -6,6 +6,7 @@ import entity.TaiKhoan;
 import util.ChonNgayLichUtil;
 import util.IconUtil;
 import util.WebHelpUtil;
+import ui.component.NutHuongDan;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -213,9 +214,8 @@ public class QuanLyManHinhChinh extends JFrame {
         cumTraiVaMenu.add(btnQuanTriCuaHang);
         cumTraiVaMenu.add(Box.createHorizontalStrut(10));
 
-        // Nút dấu ! (HDSD) đặt kế bên mục Quản trị cửa hàng
-        NutHuongDanSuDung btnHDSD = new NutHuongDanSuDung();
-        btnHDSD.addActionListener(e -> WebHelpUtil.moHuongDan(this));
+        // Nút hướng dẫn đặt kế bên mục Quản trị cửa hàng
+        NutHuongDan btnHDSD = new NutHuongDan();
         cumTraiVaMenu.add(btnHDSD);
 
         // Ánh xạ màn hình con về nút nhóm cha trên Header để tô sáng đúng danh mục đang mở

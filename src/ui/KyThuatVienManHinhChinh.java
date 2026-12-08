@@ -18,6 +18,7 @@ import enums.TrangThaiSua;
 import util.ChonNgayLichUtil;
 import util.IconUtil;
 import util.WebHelpUtil;
+import ui.component.NutHuongDan;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -248,9 +249,8 @@ public class KyThuatVienManHinhChinh extends JFrame {
         cumTraiVaMenu.add(btnNhatKyCongViec);
         cumTraiVaMenu.add(Box.createHorizontalStrut(10));
 
-        // Nút ! (HDSD) đặt ngay kế bên danh mục cuối cùng trên Header
-        NutHuongDanSuDung btnHDSD = new NutHuongDanSuDung();
-        btnHDSD.addActionListener(e -> WebHelpUtil.moHuongDan(this));
+        // Nút hướng dẫn đặt ngay kế bên danh mục cuối cùng trên Header
+        NutHuongDan btnHDSD = new NutHuongDan();
         cumTraiVaMenu.add(btnHDSD);
 
         mapManHinhThuocNhom.put(MAN_PHIEU_PHAN_CONG, btnCaSuaPhanCong);
@@ -736,10 +736,11 @@ public class KyThuatVienManHinhChinh extends JFrame {
         noiDung.setLayout(new BoxLayout(noiDung, BoxLayout.Y_AXIS));
 
         // 1. Tiêu đề mã phiếu & nhãn trạng thái
-        JPanel dauChiTiet = new JPanel(new BorderLayout(8, 2));
+        JPanel dauChiTiet = new JPanel();
         dauChiTiet.setOpaque(false);
+        dauChiTiet.setLayout(new BoxLayout(dauChiTiet, BoxLayout.Y_AXIS));
         dauChiTiet.setAlignmentX(Component.LEFT_ALIGNMENT);
-        dauChiTiet.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        dauChiTiet.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
 
         JPanel cumTieuDePhieu = new JPanel();
         cumTieuDePhieu.setOpaque(false);
@@ -762,12 +763,18 @@ public class KyThuatVienManHinhChinh extends JFrame {
                 new Color(226, 232, 240),
                 MAU_CHU_PHU
         );
-        JPanel bocBadge = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 2));
+        JPanel bocBadge = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         bocBadge.setOpaque(false);
+        bocBadge.setAlignmentX(Component.LEFT_ALIGNMENT);
+        bocBadge.setMaximumSize(new Dimension(Integer.MAX_VALUE, badgeTrangThaiChiTiet.getPreferredSize().height));
         bocBadge.add(badgeTrangThaiChiTiet);
 
-        dauChiTiet.add(cumTieuDePhieu, BorderLayout.WEST);
-        dauChiTiet.add(bocBadge, BorderLayout.EAST);
+        cumTieuDePhieu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        cumTieuDePhieu.setMaximumSize(new Dimension(Integer.MAX_VALUE, Integer.MAX_VALUE));
+        lblMaPhieuChiTiet.setAlignmentX(Component.LEFT_ALIGNMENT);
+        lblMoTaPhu.setAlignmentX(Component.LEFT_ALIGNMENT);
+        dauChiTiet.add(bocBadge);
+        dauChiTiet.add(cumTieuDePhieu);
 
         // 2. Dải tóm tắt Biển số & Mẫu xe
         JPanel khungXe = new JPanel(new BorderLayout()) {

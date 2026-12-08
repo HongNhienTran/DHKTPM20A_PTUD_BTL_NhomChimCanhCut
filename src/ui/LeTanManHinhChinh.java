@@ -12,6 +12,7 @@ import enums.TrangThaiPhieuTiepNhan;
 import enums.TrangThaiThanhToan;
 import util.IconUtil;
 import util.WebHelpUtil;
+import ui.component.NutHuongDan;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -224,9 +225,8 @@ public class LeTanManHinhChinh extends JFrame {
         cumTraiVaMenu.add(btnQuanLyHoaDon);
         cumTraiVaMenu.add(Box.createHorizontalStrut(10));
 
-        // Nút ! (Hướng dẫn sử dụng) đặt ngay kế bên danh mục cuối giống màn hình Quản lý
-        NutHuongDanSuDung btnHDSD = new NutHuongDanSuDung();
-        btnHDSD.addActionListener(e -> WebHelpUtil.moHuongDan(this));
+        // Nút hướng dẫn đặt ngay kế bên danh mục cuối giống màn hình Quản lý
+        NutHuongDan btnHDSD = new NutHuongDan();
         cumTraiVaMenu.add(btnHDSD);
 
         // Ánh xạ màn hình con về nút nhóm cha
