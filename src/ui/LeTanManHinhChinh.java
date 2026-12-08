@@ -120,7 +120,9 @@ public class LeTanManHinhChinh extends JFrame {
     private LeTanManHinhTiepNhan manHinhTiepNhanXe;
     private LeTanManHinhHangDoiXeTiepNhan manHinhHangDoiXe;
     private LeTanManHinhHoSoKhachHang manHinhHoSoKhachHang;
+    private LeTanManHinhTraCuuSanPham manHinhTraCuuSanPham;
     private LeTanManHinhLapHoaDonThanhToan manHinhLapHoaDon;
+    private QuanLyManHinhQuanLyHoaDon manHinhDanhSachHoaDon;
 
     // Các thành phần hiển thị dữ liệu thực trên Dashboard (không dùng dữ liệu giả)
     private JLabel lblLuotTiepNhanHomNay;
@@ -371,10 +373,12 @@ public class LeTanManHinhChinh extends JFrame {
         manHinhHoSoKhachHang = new LeTanManHinhHoSoKhachHang();
         vungNoiDungChinh.add(manHinhHoSoKhachHang, MAN_HO_SO_KHACH_HANG);
         vungNoiDungChinh.add(new LeTanManHinhBanHang(taiKhoanDangNhap), MAN_TAO_DON_BAN_HANG);
-        vungNoiDungChinh.add(new LeTanManHinhTraCuuSanPham(), MAN_TRA_CUU_SAN_PHAM);
+        manHinhTraCuuSanPham = new LeTanManHinhTraCuuSanPham();
+        vungNoiDungChinh.add(manHinhTraCuuSanPham, MAN_TRA_CUU_SAN_PHAM);
         manHinhLapHoaDon = new LeTanManHinhLapHoaDonThanhToan(taiKhoanDangNhap);
         vungNoiDungChinh.add(manHinhLapHoaDon, MAN_LAP_HOA_DON);
-        vungNoiDungChinh.add(new QuanLyManHinhQuanLyHoaDon(), MAN_DANH_SACH_HOA_DON);
+        manHinhDanhSachHoaDon = new QuanLyManHinhQuanLyHoaDon();
+        vungNoiDungChinh.add(manHinhDanhSachHoaDon, MAN_DANH_SACH_HOA_DON);
     }
 
     /**
@@ -749,8 +753,12 @@ public class LeTanManHinhChinh extends JFrame {
             manHinhHangDoiXe.taiLaiDuLieu();
         } else if (MAN_HO_SO_KHACH_HANG.equals(maManHinh) && manHinhHoSoKhachHang != null) {
             manHinhHoSoKhachHang.lamMoiDuLieu();
+        } else if (MAN_TRA_CUU_SAN_PHAM.equals(maManHinh) && manHinhTraCuuSanPham != null) {
+            manHinhTraCuuSanPham.lamMoiDuLieu();
         } else if (MAN_LAP_HOA_DON.equals(maManHinh) && manHinhLapHoaDon != null) {
             manHinhLapHoaDon.taiDanhSachHoaDonCho();
+        } else if (MAN_DANH_SACH_HOA_DON.equals(maManHinh) && manHinhDanhSachHoaDon != null) {
+            manHinhDanhSachHoaDon.lamMoiDuLieu();
         }
         boCucManHinhCon.show(vungNoiDungChinh, maManHinh);
 
