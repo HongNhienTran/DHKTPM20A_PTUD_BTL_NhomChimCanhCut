@@ -42,7 +42,7 @@ CREATE TABLE khach_hang (
 
 -- Hồ sơ mặc định dành cho Khách vãng lai (mã cố định KH000000000; khách đăng ký mới bắt đầu từ KH000000001)
 INSERT INTO khach_hang (ma_khach_hang, ho_ten, so_dien_thoai, dia_chi, gioi_tinh)
-VALUES ('KH000000000', 'Khách vãng lai', '0000000000', NULL, NULL);
+VALUES ('KH000000000', 'Khách vãng lai', '0000000000', 'Tại xưởng', 'Khác');
 
 CREATE TABLE phuong_tien (
     ma_phuong_tien VARCHAR(30) NOT NULL,
@@ -90,13 +90,13 @@ CREATE TABLE danh_muc_san_pham (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO danh_muc_san_pham (ma_danh_muc, ten_danh_muc, mo_ta, trang_thai) VALUES
-    ('DM001', 'Dầu nhớt & Phụ gia', 'Dầu động cơ, dầu phanh, dầu hộp số, nước làm mát, nước rửa kính', 1),
-    ('DM002', 'Lọc & Hệ thống nạp', 'Lọc nhớt, lọc gió động cơ, lọc gió điều hòa, lọc nhiên liệu', 1),
-    ('DM003', 'Hệ thống phanh & Gầm', 'Má phanh, đĩa phanh, giảm xóc, rô-tuyn, cao su gầm', 1),
-    ('DM004', 'Hệ thống điện & Ắc quy', 'Bình ắc quy, bu-gi đánh lửa, bóng đèn, cảm biến, cầu chì', 1),
-    ('DM005', 'Lốp & Mâm xe', 'Lốp xe các kích cỡ, van lốp, nắp chụp mâm', 1),
-    ('DM006', 'Phụ tùng động cơ & Truyền động', 'Dây curoa, bơm nước, gioăng phớt, két nước, ly hợp', 1),
-    ('DM007', 'Chăm sóc & Vệ sinh xe', 'Dung dịch rửa xe, xi đánh bóng, chổi gạt mưa, dung dịch khử mùi', 1);
+    ('DM001', 'Phụ tùng động cơ', 'Bao gồm lọc dầu, lọc gió động cơ, bugi đánh lửa', 1),
+    ('DM002', 'Phụ tùng phanh & gầm', 'Bao gồm má phanh, giảm xóc, rotuyn lái', 1),
+    ('DM003', 'Dầu nhớt & dung dịch', 'Bao gồm dầu động cơ, nước làm mát, dầu phanh', 1),
+    ('DM004', 'Điện & ắc quy', 'Bao gồm bình ắc quy, bóng đèn chiếu sáng, cầu chì & relay', 1),
+    ('DM005', 'Lốp & phụ tùng bánh xe', 'Bao gồm lốp ô tô, van lốp, vật tư vá lốp', 1),
+    ('DM006', 'Chăm sóc & vật tư gara', 'Bao gồm dung dịch vệ sinh, vật tư sửa chữa, gạt mưa', 1),
+    ('DM007', 'Phụ tùng khác & Đồ chơi xe', 'Các phụ kiện và phụ tùng bổ trợ khác', 1);
 
 CREATE TABLE san_pham (
     ma_san_pham VARCHAR(20) NOT NULL,
