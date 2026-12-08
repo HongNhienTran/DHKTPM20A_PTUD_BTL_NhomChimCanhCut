@@ -440,12 +440,18 @@ public class QuanLyManHinhQuanLyNhanVien extends JPanel {
 
         btnThemMoi = new JButton("+ Thêm Mới");
         dinhDangNutThaoTac(btnThemMoi, MAU_CAM_CHU_DAO, MAU_CAM_HOVER, Color.WHITE);
-        btnThemMoi.addActionListener(e -> xuLyThemNhanVien());
+        btnThemMoi.addActionListener(e -> {
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận thêm nhân viên?","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
+            xuLyThemNhanVien();}});
 
         btnCapNhat = new JButton("Cập Nhật");
         dinhDangNutThaoTac(btnCapNhat, MAU_XANH_DAM, new Color(26, 58, 92), Color.WHITE);
         btnCapNhat.setEnabled(false);
-        btnCapNhat.addActionListener(e -> xuLyCapNhatNhanVien());
+        btnCapNhat.addActionListener(e -> {
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận cập nhật nhân viên?","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
+            xuLyCapNhatNhanVien();}});
 
         hangNutChinh.add(btnThemMoi);
         hangNutChinh.add(btnCapNhat);
@@ -1042,11 +1048,14 @@ public class QuanLyManHinhQuanLyNhanVien extends JPanel {
                 return;
             }
             try {
-                if (taiKhoanBUS.datLaiMatKhau(nhanVienDangChon.getMaNhanVien(), pass)) {
-                    JOptionPane.showMessageDialog(dialog,
-                            "Đã đổi mật khẩu cho tài khoản [" + nhanVienDangChon.getMaNhanVien() + "] thành công!",
-                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
-                    dialog.dispose();
+                int yn=JOptionPane.showConfirmDialog(this,"Xác nhận đổi mật khẩu?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                if(yn==JOptionPane.YES_OPTION) {
+                    if (taiKhoanBUS.datLaiMatKhau(nhanVienDangChon.getMaNhanVien(), pass)) {
+                        JOptionPane.showMessageDialog(dialog,
+                                "Đã đổi mật khẩu cho tài khoản [" + nhanVienDangChon.getMaNhanVien() + "] thành công!",
+                                "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                        dialog.dispose();
+                    }
                 }
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(dialog, ex.getMessage(),

@@ -973,14 +973,16 @@ public class QuanLyManHinhQuanLyPhuongTienXemChiTiet extends JDialog {
                 if (!maPTSinh.isEmpty() && !maPTSinh.equals("Tự động sinh")) {
                     ptMoi.setMaPhuongTien(maPTSinh);
                 }
-
-                if (phuongTienBUS.themPhuongTien(ptMoi)) {
-                    this.phuongTien = ptMoi;
-                    daCapNhat = true;
-                    JOptionPane.showMessageDialog(this,
-                            "Đã đăng ký phương tiện mới [" + ptMoi.getBienSoXe() + "] cho khách hàng [" + chuXe.getHoTen() + "] thành công!",
-                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
-                    dispose();
+                int yn=JOptionPane.showConfirmDialog(this,"Xác nhận thêm phương tiện?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                if(yn==JOptionPane.YES_OPTION) {
+                    if (phuongTienBUS.themPhuongTien(ptMoi)) {
+                        this.phuongTien = ptMoi;
+                        daCapNhat = true;
+                        JOptionPane.showMessageDialog(this,
+                                "Đã đăng ký phương tiện mới [" + ptMoi.getBienSoXe() + "] cho khách hàng [" + chuXe.getHoTen() + "] thành công!",
+                                "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                        dispose();
+                    }
                 }
                 return;
             }
@@ -993,13 +995,15 @@ public class QuanLyManHinhQuanLyPhuongTienXemChiTiet extends JDialog {
             if (nhienLieu != null) {
                 phuongTien.setNhienLieu(nhienLieu);
             }
-
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận cập nhật phương tiện?","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
             if (phuongTienBUS.capNhatPhuongTien(phuongTien)) {
                 daCapNhat = true;
                 JOptionPane.showMessageDialog(this,
                         "Cập nhật thông tin phương tiện [" + phuongTien.getBienSoXe() + "] thành công!",
                         "Thành công", JOptionPane.INFORMATION_MESSAGE);
                 dispose();
+            }
             } else {
                 JOptionPane.showMessageDialog(this,
                         "Không thể cập nhật phương tiện. Vui lòng thử lại!",
