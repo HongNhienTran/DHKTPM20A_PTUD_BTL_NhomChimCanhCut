@@ -2,6 +2,7 @@ package ui;
 
 import bus.BaoCaoThongKeBUS;
 import util.ChonNgayLichUtil;
+import util.XuatBaoCaoWordUtil;
 
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -9,10 +10,13 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JDialog;
+import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -23,6 +27,7 @@ import java.awt.Graphics2D;
 import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import java.awt.Window;
+import java.io.File;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -104,11 +109,42 @@ public class QuanLyManHinhBaoCaoThongKe extends JPanel {
         JLabel tieuDe = new JLabel("Báo cáo & Thống kê");
         tieuDe.setFont(new Font("Segoe UI", Font.BOLD, 24));
         tieuDe.setForeground(MAU_XANH);
+        JPanel cumNut = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        cumNut.setOpaque(false);
+        JButton btnXuatWord = new JButton("Xuất Word (.docx)");
+        btnXuatWord.addActionListener(e -> xuLyXuatWord());
         JButton lamMoi = new JButton("Làm mới");
         lamMoi.addActionListener(e -> lamMoiDuLieu());
+        cumNut.add(btnXuatWord);
+        cumNut.add(lamMoi);
         panel.add(tieuDe, BorderLayout.WEST);
-        panel.add(lamMoi, BorderLayout.EAST);
+        panel.add(cumNut, BorderLayout.EAST);
         return panel;
+    }
+
+    private void xuLyXuatWord() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Lưu báo cáo tổng hợp (.docx)");
+        chooser.setFileFilter(new FileNameExtensionFilter("Word Document (*.docx)", "docx"));
+        chooser.setSelectedFile(new File("BaoCaoTongHop_PenguGarage_"
+                + LocalDate.now().format(DateTimeFormatter.ofPattern("ddMMyyyy")) + ".docx"));
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File fileDich = chooser.getSelectedFile();
+        if (!fileDich.getName().toLowerCase(Locale.ROOT).endsWith(".docx")) {
+            fileDich = new File(fileDich.getParentFile(), fileDich.getName() + ".docx");
+        }
+        try {
+            XuatBaoCaoWordUtil.xuatBaoCaoTongHop(fileDich, tuNgay, denNgay, baoCaoThongKeBUS);
+            JOptionPane.showMessageDialog(this,
+                    "Xuất báo cáo Word thành công tại:\n" + fileDich.getAbsolutePath(),
+                    "Thành công", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Không thể xuất báo cáo Word: " + ex.getMessage(),
+                    "Lỗi xuất file", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private JPanel taoNhomBaoCaoChiTiet() {
