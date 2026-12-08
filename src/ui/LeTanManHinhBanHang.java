@@ -563,7 +563,7 @@ public class LeTanManHinhBanHang extends JPanel {
         moHinhBangGioHang = new DefaultTableModel(tenCot, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return column == 5;
             }
         };
 
@@ -605,7 +605,17 @@ public class LeTanManHinhBanHang extends JPanel {
         }
         colModel.getColumn(5).setCellRenderer(new BoVeSoLuongEditor());
         colModel.getColumn(7).setCellRenderer(new BoVeNutXoa());
-
+        JTextField txtSoLuongEdit = new JTextField();
+        txtSoLuongEdit.setHorizontalAlignment(SwingConstants.CENTER);
+        txtSoLuongEdit.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        txtSoLuongEdit.setBorder(BorderFactory.createLineBorder(MAU_CAM_CHU_DAO, 1));
+        colModel.getColumn(5).setCellEditor(new javax.swing.DefaultCellEditor(txtSoLuongEdit) {
+            @Override
+            public boolean isCellEditable(java.util.EventObject e) {
+                return !(e instanceof MouseEvent); // chỉ mở khi mình gọi editCellAt
+            }
+        });
+        bangGioHang.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
         // Lắng nghe click xóa dòng, tăng giảm số lượng (+ / -), nhấp đúp xem chi tiết
         bangGioHang.addMouseListener(new MouseAdapter() {
             @Override
@@ -623,6 +633,12 @@ public class LeTanManHinhBanHang extends JPanel {
                         xuLyGiamSoLuong(dong);
                     } else if (xInCell >= cellRect.width - 36) {
                         xuLyTangSoLuong(dong);
+                    } else if (bangGioHang.editCellAt(dong, cot)) {
+                        Component ed = bangGioHang.getEditorComponent();
+                        if (ed instanceof JTextField tf) {
+                            tf.requestFocusInWindow();
+                            tf.selectAll();
+                        }
                     }
                 } else if (e.getClickCount() == 2) {
                     DonBanHangTam don = layDonHienTai();
@@ -640,7 +656,7 @@ public class LeTanManHinhBanHang extends JPanel {
             int dong = e.getFirstRow();
             int cot = e.getColumn();
             if (dong >= 0 && cot == 5) {
-                xuLyThayDoiSoLuong(dong);
+                SwingUtilities.invokeLater(() -> xuLyThayDoiSoLuong(dong));
             }
         });
 
