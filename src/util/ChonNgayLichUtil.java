@@ -130,7 +130,7 @@ public class ChonNgayLichUtil {
         JPanel cumNutPhai = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         cumNutPhai.setOpaque(false);
 
-        JButton btnApDung = new JButton("✓ Áp Dụng");
+        JButton btnApDung = new JButton("Áp Dụng");
         btnApDung.setFont(new Font("Segoe UI", Font.BOLD, 13));
         btnApDung.setForeground(Color.WHITE);
         btnApDung.setBackground(MAU_CAM_CHU_DAO);
@@ -159,7 +159,7 @@ public class ChonNgayLichUtil {
         cumNutPhai.add(btnApDung);
 
         if (choPhepBoLoc) {
-            JButton btnBoLoc = new JButton("✖ Bỏ Lọc Ngày");
+            JButton btnBoLoc = new JButton("Bỏ Lọc Ngày");
             btnBoLoc.setFont(new Font("Segoe UI", Font.PLAIN, 12));
             btnBoLoc.setForeground(new Color(220, 38, 38));
             btnBoLoc.setBackground(new Color(254, 242, 242));

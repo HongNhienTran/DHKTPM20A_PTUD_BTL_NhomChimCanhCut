@@ -545,7 +545,7 @@ INSERT INTO `phieu_tiep_nhan` (`ma_tiep_nhan`, `thoi_gian_tiep_nhan`, `trang_tha
 ('TN-PT-KH000000005-001-081226-02', '2026-12-08 10:15:00', 'HOAN_THANH', 46450.00, 'Thay dầu động cơ định kỳ', 'Nội thất bình thường', 'Ngoại thất nguyên vẹn', 2, '[KTV kiểm tra: NV002 - Lê Hoàng Phúc] Tiếp nhận kiểm tra & xử lý theo yêu cầu khách.', 'PT-KH000000005-001', 'NV001'),
 ('TN-PT-KH000000006-001-081226-03', '2026-12-08 12:15:00', 'DANG_SUA_CHUA', 49000.00, 'Kiểm tra và thay lọc dầu động cơ', 'Nội thất bình thường', 'Ngoại thất nguyên vẹn', 1, '[KTV kiểm tra: NV006 - Hoàng Văn Khang] Tiếp nhận kiểm tra & xử lý theo yêu cầu khách.', 'PT-KH000000006-001', 'NV010'),
 ('TN-PT-KH000000007-001-081226-04', '2026-12-08 14:15:00', 'CHO_XAC_NHAN_BAO_GIA', 51550.00, 'Phanh kêu, cần kiểm tra thay má phanh', 'Nội thất bình thường', 'Ngoại thất nguyên vẹn', 2, '[KTV kiểm tra: NV002 - Lê Hoàng Phúc] Tiếp nhận kiểm tra & xử lý theo yêu cầu khách.', 'PT-KH000000007-001', 'NV001'),
-('TN-PT-KH000000008-001-081226-05', '2026-12-08 16:15:00', 'DANG_KIEM_TRA', 15850.00, 'Xe đề yếu, kiểm tra thay bình ắc quy', 'Nội thất bình thường', 'Ngoại thất nguyên vẹn', 1, '[KTV kiểm tra: NV006 - Hoàng Văn Khang] Tiếp nhận kiểm tra & xử lý theo yêu cầu khách.', 'PT-KH000000008-001', 'NV010');
+('TN-PT-KH000000008-001-081226-05', '2026-12-08 16:15:00', 'DANG_KIEM_TRA', 15850.00, 'Xe đề yếu, kiểm tra thay bình ắc quy', 'Nội thất bình thường', 'Ngoại thất nguyên vẹn', 1, '[KTV kiểm tra: NV002 - Lê Hoàng Phúc] Tiếp nhận kiểm tra & xử lý theo yêu cầu khách.', 'PT-KH000000008-001', 'NV010');
 
 -- 9. Phiếu Báo Giá Mẫu (KTV chuyên bảo dưỡng NV002/NV006)
 INSERT INTO `phieu_bao_gia` (`ma_bao_gia`, `thoi_gian_lap`, `trang_thai`, `ly_do_tu_choi`, `ghi_chu`, `ma_tiep_nhan`, `ma_nhan_vien`) VALUES
@@ -597,7 +597,7 @@ INSERT INTO `phieu_bao_gia` (`ma_bao_gia`, `thoi_gian_lap`, `trang_thai`, `ly_do
 ('BG-TN-PT-KH000000005-001-081226-02-001', '2026-12-08 10:35:00', 'DA_CHAP_THUAN', NULL, 'Khách hàng đã đồng ý toàn bộ hạng mục báo giá', 'TN-PT-KH000000005-001-081226-02', 'NV002'),
 ('BG-TN-PT-KH000000006-001-081226-03-001', '2026-12-08 12:35:00', 'DA_CHAP_THUAN', NULL, 'Khách hàng đã đồng ý toàn bộ hạng mục báo giá', 'TN-PT-KH000000006-001-081226-03', 'NV006'),
 ('BG-TN-PT-KH000000007-001-081226-04-001', '2026-12-08 14:35:00', 'CHO_XAC_NHAN', NULL, 'Đã kiểm tra hoàn tất, chờ Lễ tân xác nhận báo giá với khách', 'TN-PT-KH000000007-001-081226-04', 'NV002'),
-('BG-TN-PT-KH000000008-001-081226-05-001', '2026-12-08 16:35:00', 'CHO_XAC_NHAN', NULL, 'Đang chờ KTV chuyên bảo dưỡng kiểm tra chẩn đoán', 'TN-PT-KH000000008-001-081226-05', 'NV006');
+('BG-TN-PT-KH000000008-001-081226-05-001', '2026-12-08 16:35:00', 'CHO_XAC_NHAN', NULL, 'Đang chờ KTV chuyên bảo dưỡng kiểm tra chẩn đoán', 'TN-PT-KH000000008-001-081226-05', 'NV002');
 
 -- 10. Chi Tiết Báo Giá Mẫu
 INSERT INTO `chi_tiet_bao_gia` (`ma_bao_gia`, `ma_dich_vu`, `don_gia_dich_vu`, `duoc_chap_nhan`, `ghi_chu`) VALUES
@@ -742,7 +742,7 @@ INSERT INTO `phieu_phan_cong` (`ma_phan_cong`, `thoi_gian_phan_cong`, `thoi_gian
 ('PC-TN-PT-KH000000004-001-081226-01-NV008-01', '2026-12-08 08:45:00', '2026-12-08 08:50:00', '2026-12-08 09:35:00', 'HOAN_THANH', 'Hoàn thành thay gạt mưa', 'NV008', 'BG-TN-PT-KH000000004-001-081226-01-001', 'DV018'),
 ('PC-TN-PT-KH000000005-001-081226-02-NV002-01', '2026-12-08 10:45:00', '2026-12-08 10:50:00', '2026-12-08 11:35:00', 'HOAN_THANH', 'Hoàn thành thay dầu động cơ', 'NV002', 'BG-TN-PT-KH000000005-001-081226-02-001', 'DV001'),
 ('PC-TN-PT-KH000000006-001-081226-03-NV006-01', '2026-12-08 12:45:00', '2026-12-08 12:50:00', NULL, 'DANG_SUA', 'Đang thực hiện thay lọc dầu động cơ', 'NV006', 'BG-TN-PT-KH000000006-001-081226-03-001', 'DV002'),
-('PC-TN-PT-KH000000008-001-081226-05-NV006-01', '2026-12-08 16:20:00', '2026-12-08 16:23:00', NULL, 'KIEM_TRA', 'Nhiệm vụ kiểm tra chẩn đoán toàn diện xe tại xưởng', 'NV006', 'BG-TN-PT-KH000000008-001-081226-05-001', 'DV000');
+('PC-TN-PT-KH000000008-001-081226-05-NV002-01', '2026-12-08 16:20:00', '2026-12-08 16:23:00', NULL, 'KIEM_TRA', 'Nhiệm vụ kiểm tra chẩn đoán toàn diện xe tại xưởng', 'NV002', 'BG-TN-PT-KH000000008-001-081226-05-001', 'DV000');
 
 -- 13. Hóa Đơn Mẫu (82 hóa đơn bán hàng & dịch vụ rải đều từng ngày)
 INSERT INTO `hoa_don` (`ma_hoa_don`, `loai_hoa_don`, `thoi_gian_lap`, `trang_thai_thanh_toan`, `phuong_thuc_thanh_toan`, `thoi_gian_thanh_toan`, `ghi_chu`, `ma_khach_hang`, `ma_nhan_vien`, `ma_khuyen_mai`, `ma_tiep_nhan`) VALUES

@@ -10,6 +10,7 @@ import entity.ChiTietDungPhuTung;
 import entity.DichVu;
 import entity.NhanVien;
 import entity.PhieuBaoGia;
+import entity.PhieuPhanCong;
 import entity.PhieuTiepNhan;
 import entity.SanPham;
 import entity.TaiKhoan;
@@ -61,8 +62,10 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Màn hình Nhiệm Vụ Kiểm Tra & Chẩn Đoán Xe dành cho Kỹ Thuật Viên.
@@ -814,12 +817,20 @@ public class KyThuatVienManHinhKiemTraXe extends JPanel {
      */
     public void taiLaiDanhSachXe() {
         danhSachXeGoc.clear();
+        String maKTVDangNhap = (taiKhoanDangNhap != null && taiKhoanDangNhap.getMaNhanVien() != null)
+                ? taiKhoanDangNhap.getMaNhanVien().getMaNhanVien()
+                : null;
+        Set<String> dsMaTiepNhanPhanCong = layTapMaTiepNhanPhanCong(maKTVDangNhap);
+
         try {
             List<PhieuTiepNhan> ds = phieuTiepNhanBUS.layTatCa();
             if (ds != null) {
                 for (PhieuTiepNhan ptn : ds) {
                     if (ptn.getTrangThai() == TrangThaiPhieuTiepNhan.DANG_KIEM_TRA
                             || ptn.getTrangThai() == TrangThaiPhieuTiepNhan.CHO_XAC_NHAN_BAO_GIA) {
+                        if (!thuocKTVDangNhap(ptn, maKTVDangNhap, dsMaTiepNhanPhanCong)) {
+                            continue;
+                        }
                         if (ptn.getTrangThai() == TrangThaiPhieuTiepNhan.CHO_XAC_NHAN_BAO_GIA) {
                             try {
                                 PhieuBaoGia pbg = phieuBaoGiaBUS.layBaoGiaMoiNhat(ptn.getMaTiepNhan());
@@ -837,6 +848,68 @@ public class KyThuatVienManHinhKiemTraXe extends JPanel {
         }
 
         locDanhSachXe();
+    }
+
+    private Set<String> layTapMaTiepNhanPhanCong(String maKTV) {
+        Set<String> tap = new HashSet<>();
+        if (maKTV == null || maKTV.isBlank()) {
+            return tap;
+        }
+        try {
+            List<PhieuPhanCong> dsPC = phieuPhanCongBUS.layTheoNhanVien(maKTV);
+            if (dsPC != null) {
+                for (PhieuPhanCong ppc : dsPC) {
+                    PhieuTiepNhan ptn = ppc.layPhieuTiepNhan();
+                    if (ptn != null && ptn.getMaTiepNhan() != null) {
+                        tap.add(ptn.getMaTiepNhan());
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return tap;
+    }
+
+    private boolean thuocKTVDangNhap(PhieuTiepNhan ptn, String maKTV, Set<String> dsMaTiepNhanPhanCong) {
+        if (maKTV == null || maKTV.isBlank()) {
+            return false;
+        }
+        if (dsMaTiepNhanPhanCong.contains(ptn.getMaTiepNhan())) {
+            return true;
+        }
+        String gc = ptn.getGhiChu();
+        if (gc != null && (gc.contains("[KTV kiểm tra: " + maKTV + " ")
+                || gc.contains("[KTV kiểm tra: " + maKTV + "]"))) {
+            return true;
+        }
+        try {
+            PhieuBaoGia pbg = phieuBaoGiaBUS.layBaoGiaMoiNhat(ptn.getMaTiepNhan());
+            if (pbg != null && pbg.getNhanVien() != null
+                    && maKTV.equals(pbg.getNhanVien().getMaNhanVien())) {
+                return true;
+            }
+        } catch (Exception ignored) {
+        }
+        return false;
+    }
+
+    public void chonXeTheoMaTiepNhan(String maTiepNhan) {
+        if (maTiepNhan == null || maTiepNhan.isBlank()) {
+            return;
+        }
+        if (txtTimKiemXe != null && !txtTimKiemXe.getText().isBlank()) {
+            txtTimKiemXe.setText("");
+        }
+        taiLaiDanhSachXe();
+        for (int i = 0; i < danhSachXeHienThi.size(); i++) {
+            PhieuTiepNhan ptn = danhSachXeHienThi.get(i);
+            if (maTiepNhan.equals(ptn.getMaTiepNhan())) {
+                bangXe.setRowSelectionInterval(i, i);
+                bangXe.scrollRectToVisible(bangXe.getCellRect(i, 0, true));
+                chonXe(ptn);
+                break;
+            }
+        }
     }
 
     private void locDanhSachXe() {

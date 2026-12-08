@@ -559,7 +559,7 @@ public class LeTanManHinhHangDoiPhieuChiTietDangSua extends JDialog {
             lblNoiDungBanner.setText("TIẾN ĐỘ THI CÔNG: " + daXong + "/" + tong + " nhiệm vụ hoàn thành. TẤT CẢ KỸ THUẬT VIÊN ĐÃ XÁC NHẬN HOÀN TẤT CA SỬA.");
             if (btnBaoXongChuyenThuNgan != null) {
                 btnBaoXongChuyenThuNgan.setEnabled(true);
-                btnBaoXongChuyenThuNgan.setText("Chuyển Sang Thu Ngân ➔");
+                btnBaoXongChuyenThuNgan.setText("Chuyển Sang Thu Ngân");
                 btnBaoXongChuyenThuNgan.setToolTipText("Chuyển sang màn hình Thu Ngân để bắt đầu lập hóa đơn");
                 btnBaoXongChuyenThuNgan.repaint();
             }

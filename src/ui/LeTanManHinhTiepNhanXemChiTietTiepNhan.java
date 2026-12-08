@@ -494,7 +494,7 @@ public class LeTanManHinhTiepNhanXemChiTietTiepNhan extends JDialog {
         pnlNut.setOpaque(false);
 
         if (onMoChiTietTienDo != null && phieuTiepNhan != null && phieuTiepNhan.getTrangThai() == TrangThaiPhieuTiepNhan.DANG_SUA_CHUA) {
-            JButton btnTienDo = new JButton("Chi Tiết Tiến Độ Sửa ➔", IconUtil.layIcon("wrench.png", 14, 14, Color.WHITE));
+            JButton btnTienDo = new JButton("Chi Tiết Tiến Độ Sửa", IconUtil.layIcon("wrench.png", 14, 14, Color.WHITE));
             btnTienDo.setFont(new Font("Segoe UI", Font.BOLD, 12));
             btnTienDo.setForeground(Color.WHITE);
             btnTienDo.setBackground(MAU_CAM_CHU_DAO);
@@ -507,7 +507,7 @@ public class LeTanManHinhTiepNhanXemChiTietTiepNhan extends JDialog {
             });
             pnlNut.add(btnTienDo);
         } else if (phieuTiepNhan != null && phieuTiepNhan.getTrangThai() == TrangThaiPhieuTiepNhan.HOAN_THANH) {
-            JButton btnThanhToan = new JButton("Lập Hóa Đơn & Thanh Toán ➔", IconUtil.layIcon("invoice.png", 14, 14, Color.WHITE));
+            JButton btnThanhToan = new JButton("Lập Hóa Đơn & Thanh Toán", IconUtil.layIcon("invoice.png", 14, 14, Color.WHITE));
             btnThanhToan.setFont(new Font("Segoe UI", Font.BOLD, 12));
             btnThanhToan.setForeground(Color.WHITE);
             btnThanhToan.setBackground(MAU_CAM_CHU_DAO);
@@ -523,7 +523,7 @@ public class LeTanManHinhTiepNhanXemChiTietTiepNhan extends JDialog {
             });
             pnlNut.add(btnThanhToan);
         } else if (phieuTiepNhan != null && phieuTiepNhan.getTrangThai() == TrangThaiPhieuTiepNhan.THANH_TOAN) {
-            JButton btnXemHD = new JButton("Xem Hóa Đơn ➔", IconUtil.layIcon("invoice.png", 14, 14, Color.WHITE));
+            JButton btnXemHD = new JButton("Xem Hóa Đơn", IconUtil.layIcon("invoice.png", 14, 14, Color.WHITE));
             btnXemHD.setFont(new Font("Segoe UI", Font.BOLD, 12));
             btnXemHD.setForeground(Color.WHITE);
             btnXemHD.setBackground(new Color(79, 70, 229));

@@ -400,7 +400,7 @@ public class QuanLyManHinhQuanLyPhuongTienXemChiTiet extends JDialog {
         btnKhachMoi.setPreferredSize(new Dimension(75, 36));
         btnKhachMoi.addActionListener(e -> chuyenSangTaoKhachHangMoi(txtSoDienThoai.getText()));
 
-        btnDoiKH = new JButton("↻ Đổi");
+        btnDoiKH = new JButton("Đổi");
         btnDoiKH.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnDoiKH.setBackground(new Color(241, 245, 249));
         btnDoiKH.setForeground(MAU_CHU_CHINH);

@@ -76,7 +76,6 @@ public class LeTanManHinhTraCuuSanPham extends JPanel {
     private static final Color MAU_CHU_PHU = new Color(51, 65, 85);
     private static final Color MAU_CHU_MO = new Color(100, 116, 139);
     private static final Color MAU_CAM_CHU_DAO = new Color(234, 106, 31);
-    private static final Color MAU_CAM_HOVER = new Color(244, 132, 52);
     private static final Color MAU_XANH_LA = new Color(21, 128, 61);
     private static final Color MAU_NEN_XANH_LA = new Color(220, 252, 231);
     private static final Color MAU_CANH_BAO_CAM = new Color(180, 83, 9);
@@ -146,28 +145,7 @@ public class LeTanManHinhTraCuuSanPham extends JPanel {
         lblTieuDe.setFont(new Font("Segoe UI", Font.BOLD, 22));
         lblTieuDe.setForeground(MAU_XANH_DAM);
 
-        JPanel cumNutPhai = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        cumNutPhai.setOpaque(false);
-
-        NutCamChuDao btnXemChiTiet = new NutCamChuDao(
-                "Xem Chi Tiết Sản Phẩm",
-                new BieuTuongNut(LoaiIcon.KINH_LUP, 14, Color.WHITE)
-        );
-        btnXemChiTiet.addActionListener(e -> {
-            SanPham sp = laySanPhamDangChon();
-            if (sp != null) {
-                moModalChiTietSanPham(sp);
-            } else {
-                JOptionPane.showMessageDialog(this,
-                        "Vui lòng chọn một sản phẩm trong danh sách để xem chi tiết!",
-                        "Chưa chọn sản phẩm", JOptionPane.WARNING_MESSAGE);
-            }
-        });
-
-        cumNutPhai.add(btnXemChiTiet);
-
         hang.add(lblTieuDe, BorderLayout.WEST);
-        hang.add(cumNutPhai, BorderLayout.EAST);
         return hang;
     }
 
@@ -663,55 +641,6 @@ public class LeTanManHinhTraCuuSanPham extends JPanel {
             g2.setColor(dangFocus ? MAU_CAM_CHU_DAO : MAU_VIEN_THE);
             g2.setStroke(new BasicStroke(1f));
             g2.draw(pill);
-            g2.dispose();
-            super.paintComponent(g);
-        }
-    }
-
-    private static class NutCamChuDao extends JButton {
-        private boolean hover = false;
-
-        NutCamChuDao(String vanBan, Icon icon) {
-            super(vanBan, icon);
-            setFocusPainted(false);
-            setBorderPainted(false);
-            setContentAreaFilled(false);
-            setOpaque(false);
-            setFont(new Font("Segoe UI", Font.BOLD, 12));
-            setForeground(Color.WHITE);
-            setIconTextGap(7);
-            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setBorder(new EmptyBorder(8, 16, 8, 16));
-
-            addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    hover = true;
-                    repaint();
-                }
-
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    hover = false;
-                    repaint();
-                }
-            });
-        }
-
-        @Override
-        public Dimension getPreferredSize() {
-            Dimension d = super.getPreferredSize();
-            return new Dimension(d.width, 36);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            RoundRectangle2D nen = new RoundRectangle2D.Float(
-                    0.5f, 0.5f, getWidth() - 1f, getHeight() - 1f, 10f, 10f);
-            g2.setColor(hover ? MAU_CAM_HOVER : MAU_CAM_CHU_DAO);
-            g2.fill(nen);
             g2.dispose();
             super.paintComponent(g);
         }

@@ -224,7 +224,7 @@ public class LeTanManHinhLapHoaDonThanhToan extends JPanel {
         JPanel cumBadges = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         cumBadges.setOpaque(false);
 
-        lblBadgeSoLuongCho = new BadgeVang("⏳ 0 đơn chờ thanh toán");
+        lblBadgeSoLuongCho = new BadgeVang("0 đơn chờ thanh toán");
         lblBadgeTongTienCho = new BadgeXanh("0 đ");
 
         cumBadges.add(lblBadgeSoLuongCho);
@@ -880,7 +880,7 @@ public class LeTanManHinhLapHoaDonThanhToan extends JPanel {
             }
 
             // Cập nhật badges
-            lblBadgeSoLuongCho.setText("⏳ " + soLuongCho + " đơn chờ thanh toán");
+            lblBadgeSoLuongCho.setText(soLuongCho + " đơn chờ thanh toán");
             lblBadgeTongTienCho.setText(dinhDangTien(tongTienCho));
 
             // Khôi phục chọn dòng hoặc chọn dòng đầu tiên

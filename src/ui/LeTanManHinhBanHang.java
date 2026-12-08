@@ -746,7 +746,7 @@ public class LeTanManHinhBanHang extends JPanel {
         cumTrai.add(btnTabBanChay);
         cumTrai.add(btnTabSanPhamMoi);
 
-        btnMoRongThuNho = new JButton("▲ Mở rộng") {
+        btnMoRongThuNho = new JButton("Mở rộng") {
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -858,7 +858,7 @@ public class LeTanManHinhBanHang extends JPanel {
     private void chuyenDoiTrangThaiNganKeo() {
         dangMoRongNganKeo = !dangMoRongNganKeo;
         pnlNganKeo.setVisible(dangMoRongNganKeo);
-        btnMoRongThuNho.setText(dangMoRongNganKeo ? "▼ Thu nhỏ" : "▲ Mở rộng");
+        btnMoRongThuNho.setText(dangMoRongNganKeo ? "Thu nhỏ" : "Mở rộng");
         if (dangMoRongNganKeo) {
             if (popupGoiYSP != null) {
                 popupGoiYSP.setVisible(false);

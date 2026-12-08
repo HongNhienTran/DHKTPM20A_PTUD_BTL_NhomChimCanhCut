@@ -811,14 +811,14 @@ public class LeTanManHinhThemTiepNhan extends JDialog {
         }
         boolean canKTV = dichVuBUS.canKiemTraKTV(danhSachDichVuChon);
         if (!canKTV) {
-            lblHuyHieuPhanLuong.setText("⚡ Tiếp Nhận Nhanh: 100% không dùng phụ tùng (Bỏ qua bước khám xe -> Chờ báo giá/phân công)");
+            lblHuyHieuPhanLuong.setText("Tiếp Nhận Nhanh: 100% không dùng phụ tùng (Bỏ qua bước khám xe -> Chờ báo giá/phân công)");
             lblHuyHieuPhanLuong.setBackground(new Color(220, 252, 231));
             lblHuyHieuPhanLuong.setForeground(new Color(21, 128, 61));
             if (pnlChonKTVKiemTra != null) {
                 pnlChonKTVKiemTra.setVisible(false);
             }
         } else {
-            lblHuyHieuPhanLuong.setText("🛠️ Luồng Tiêu Chuẩn: Có phụ tùng / chẩn đoán (Xe vào xưởng chờ phân công KTV kiểm tra)");
+            lblHuyHieuPhanLuong.setText("Luồng Tiêu Chuẩn: Có phụ tùng / chẩn đoán (Xe vào xưởng chờ phân công KTV kiểm tra)");
             lblHuyHieuPhanLuong.setBackground(new Color(254, 243, 199));
             lblHuyHieuPhanLuong.setForeground(new Color(180, 83, 9));
             if (pnlChonKTVKiemTra != null) {

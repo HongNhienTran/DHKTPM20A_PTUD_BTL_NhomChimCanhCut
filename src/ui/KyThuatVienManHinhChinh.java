@@ -172,6 +172,7 @@ public class KyThuatVienManHinhChinh extends JFrame {
     private DefaultTableModel modelBangPhuTung;
     private JTable tblPhuTungSuDung;
     private KyThuatVienManHinhKiemTraXe manHinhKiemTraXe;
+    private boolean dangCapNhatBangPhanCong = false;
     private LeTanManHinhTraCuuSanPham manHinhTraCuuPhuTung;
     private KyThuatVienManHinhNhatKyCongViec manHinhNhatKyCongViec;
 
@@ -711,9 +712,29 @@ public class KyThuatVienManHinhChinh extends JFrame {
             if (!e.getValueIsAdjusting()) {
                 int dong = tblPhanCong.getSelectedRow();
                 if (dong >= 0 && dong < danhSachPhanCongDangLoc.size()) {
-                    hienThiChiTietPhieu(danhSachPhanCongDangLoc.get(dong));
+                    PhieuPhanCong ppc = danhSachPhanCongDangLoc.get(dong);
+                    if (ppc.getTrangThaiSua() == TrangThaiSua.KIEM_TRA) {
+                        if (!dangCapNhatBangPhanCong) {
+                            moManHinhKiemTraChoPhieu(ppc);
+                        }
+                        return;
+                    }
+                    hienThiChiTietPhieu(ppc);
                 } else {
                     hienThiChiTietPhieu(null);
+                }
+            }
+        });
+
+        tblPhanCong.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                int dong = tblPhanCong.rowAtPoint(e.getPoint());
+                if (dong >= 0 && dong < danhSachPhanCongDangLoc.size()) {
+                    PhieuPhanCong ppc = danhSachPhanCongDangLoc.get(dong);
+                    if (ppc.getTrangThaiSua() == TrangThaiSua.KIEM_TRA) {
+                        moManHinhKiemTraChoPhieu(ppc);
+                    }
                 }
             }
         });
@@ -1077,38 +1098,53 @@ public class KyThuatVienManHinhChinh extends JFrame {
 
         lblHienThiSoPhieu.setText("Hiển thị " + danhSachPhanCongDangLoc.size() + " phiếu việc");
 
-        modelBangPhanCong.setRowCount(0);
-        int viTriChonLai = -1;
+        dangCapNhatBangPhanCong = true;
+        try {
+            modelBangPhanCong.setRowCount(0);
+            int viTriChonLai = -1;
 
-        for (int i = 0; i < danhSachPhanCongDangLoc.size(); i++) {
-            PhieuPhanCong ppc = danhSachPhanCongDangLoc.get(i);
-            PhieuTiepNhan ptn = ppc.layPhieuTiepNhan();
-            PhuongTien pt = ptn != null ? ptn.getPhuongTien() : null;
-            ChiTietBaoGia ctbg = ppc.getChiTietBaoGia();
-            DichVu dv = ctbg != null ? ctbg.getDichVu() : null;
-            LocalDateTime tg = layMocThoiGianHienThi(ppc);
+            for (int i = 0; i < danhSachPhanCongDangLoc.size(); i++) {
+                PhieuPhanCong ppc = danhSachPhanCongDangLoc.get(i);
+                PhieuTiepNhan ptn = ppc.layPhieuTiepNhan();
+                PhuongTien pt = ptn != null ? ptn.getPhuongTien() : null;
+                ChiTietBaoGia ctbg = ppc.getChiTietBaoGia();
+                DichVu dv = ctbg != null ? ctbg.getDichVu() : null;
+                LocalDateTime tg = layMocThoiGianHienThi(ppc);
 
-            modelBangPhanCong.addRow(new Object[]{
-                    i + 1,
-                    ppc.getMaPhanCong(),
-                    pt != null ? pt.getBienSoXe() : "—",
-                    pt != null ? pt.getMauXe() : "—",
-                    dv != null ? dv.getTenDichVu() : "—",
-                    tg != null ? tg.format(DINH_DANG_THOI_GIAN) : "—",
-                    ppc.getTrangThaiSua() != null ? ppc.getTrangThaiSua().getTenHienThi() : "—"
-            });
+                modelBangPhanCong.addRow(new Object[]{
+                        i + 1,
+                        ppc.getMaPhanCong(),
+                        pt != null ? pt.getBienSoXe() : "—",
+                        pt != null ? pt.getMauXe() : "—",
+                        dv != null ? dv.getTenDichVu() : "—",
+                        tg != null ? tg.format(DINH_DANG_THOI_GIAN) : "—",
+                        ppc.getTrangThaiSua() != null ? ppc.getTrangThaiSua().getTenHienThi() : "—"
+                });
 
-            if (maCuDangChon != null && maCuDangChon.equals(ppc.getMaPhanCong())) {
-                viTriChonLai = i;
+                if (maCuDangChon != null && maCuDangChon.equals(ppc.getMaPhanCong())) {
+                    viTriChonLai = i;
+                }
             }
-        }
 
-        if (viTriChonLai >= 0) {
-            tblPhanCong.setRowSelectionInterval(viTriChonLai, viTriChonLai);
-        } else if (!danhSachPhanCongDangLoc.isEmpty()) {
-            tblPhanCong.setRowSelectionInterval(0, 0);
-        } else {
-            hienThiChiTietPhieu(null);
+            if (viTriChonLai >= 0 && danhSachPhanCongDangLoc.get(viTriChonLai).getTrangThaiSua() != TrangThaiSua.KIEM_TRA) {
+                tblPhanCong.setRowSelectionInterval(viTriChonLai, viTriChonLai);
+            } else {
+                int dongKhongKiemTra = -1;
+                for (int i = 0; i < danhSachPhanCongDangLoc.size(); i++) {
+                    if (danhSachPhanCongDangLoc.get(i).getTrangThaiSua() != TrangThaiSua.KIEM_TRA) {
+                        dongKhongKiemTra = i;
+                        break;
+                    }
+                }
+                if (dongKhongKiemTra >= 0) {
+                    tblPhanCong.setRowSelectionInterval(dongKhongKiemTra, dongKhongKiemTra);
+                } else {
+                    tblPhanCong.clearSelection();
+                    hienThiChiTietPhieu(null);
+                }
+            }
+        } finally {
+            dangCapNhatBangPhanCong = false;
         }
     }
 
@@ -1431,6 +1467,18 @@ public class KyThuatVienManHinhChinh extends JFrame {
         vungNoiDungChinh.add(panelMoi, maManHinh);
         if (maManHinh.equals(maManHinhHienTai)) {
             boCucManHinhCon.show(vungNoiDungChinh, maManHinh);
+        }
+    }
+
+    private void moManHinhKiemTraChoPhieu(PhieuPhanCong ppc) {
+        if (ppc == null || !MAN_PHIEU_PHAN_CONG.equals(maManHinhHienTai)) {
+            return;
+        }
+        PhieuTiepNhan ptn = ppc.layPhieuTiepNhan();
+        String maTiepNhan = ptn != null ? ptn.getMaTiepNhan() : null;
+        chuyenManHinh(MAN_KIEM_TRA);
+        if (manHinhKiemTraXe != null && maTiepNhan != null && !maTiepNhan.isBlank()) {
+            manHinhKiemTraXe.chonXeTheoMaTiepNhan(maTiepNhan);
         }
     }
 

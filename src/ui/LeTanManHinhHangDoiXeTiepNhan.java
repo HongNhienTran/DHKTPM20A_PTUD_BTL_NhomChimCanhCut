@@ -745,7 +745,7 @@ public class LeTanManHinhHangDoiXeTiepNhan extends JPanel {
         String maTN = ptn.getMaTiepNhan();
 
         if (loaiCot == 1) { // 1. Chờ kiểm tra
-            JButton btn = new JButton("Kiểm tra xe ➔", IconUtil.layIcon("history.png", 12, 12, new Color(37, 99, 235))) {
+            JButton btn = new JButton("Kiểm tra xe", IconUtil.layIcon("history.png", 12, 12, new Color(37, 99, 235))) {
                 @Override
                 protected void paintComponent(Graphics g) {
                     Graphics2D g2 = (Graphics2D) g.create();
@@ -779,7 +779,7 @@ public class LeTanManHinhHangDoiXeTiepNhan extends JPanel {
             });
             return btn;
         } else if (loaiCot == 2) { // 2. Báo giá
-            JButton btn = new JButton("Báo giá ➔", IconUtil.layIcon("search.png", 12, 12, new Color(180, 83, 9))) {
+            JButton btn = new JButton("Báo giá", IconUtil.layIcon("search.png", 12, 12, new Color(180, 83, 9))) {
                 @Override
                 protected void paintComponent(Graphics g) {
                     Graphics2D g2 = (Graphics2D) g.create();
@@ -805,7 +805,7 @@ public class LeTanManHinhHangDoiXeTiepNhan extends JPanel {
             btn.addActionListener(e -> moModalBaoGiaPhanCong(ptn));
             return btn;
         } else if (loaiCot == 3) { // 3. Đang sửa chữa (Nút màu cam "Tiến độ ➔")
-            JButton btn = new JButton("Tiến độ ➔", IconUtil.layIcon("wrench.png", 12, 12, Color.WHITE)) {
+            JButton btn = new JButton("Tiến độ", IconUtil.layIcon("wrench.png", 12, 12, Color.WHITE)) {
                 @Override
                 protected void paintComponent(Graphics g) {
                     Graphics2D g2 = (Graphics2D) g.create();
@@ -828,7 +828,7 @@ public class LeTanManHinhHangDoiXeTiepNhan extends JPanel {
             btn.addActionListener(e -> moModalChiTietDangSua(ptn));
             return btn;
         } else if (loaiCot == 4) { // 4. Chờ bàn giao
-            JButton btn = new JButton("Thanh toán ➔", IconUtil.layIcon("invoice.png", 12, 12, Color.WHITE)) {
+            JButton btn = new JButton("Thanh toán", IconUtil.layIcon("invoice.png", 12, 12, Color.WHITE)) {
                 @Override
                 protected void paintComponent(Graphics g) {
                     Graphics2D g2 = (Graphics2D) g.create();

@@ -13,7 +13,6 @@ import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -45,9 +44,6 @@ import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
-import java.io.File;
-import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -57,7 +53,7 @@ import java.util.List;
 /**
  * Màn hình Nhật Ký Công Việc (Lịch Sử Ca Sửa Hoàn Tất) dành cho Kỹ thuật viên.
  * Thiết kế giao diện đúng chuẩn theo hình ảnh mẫu Pengu Garage:
- * - Header: "LỊCH SỬ CA SỬA HOÀN TẤT", Nút "↻ Làm mới", Nút "📥 Xuất báo cáo"
+ * - Header: "LỊCH SỬ CA SỬA HOÀN TẤT", Nút "↻ Làm mới"
  * - 3 Thẻ chỉ số tổng quan ở hàng trên:
  *   + Tổng ca
  *   + Số ca hoàn thành
@@ -73,8 +69,6 @@ public class KyThuatVienManHinhNhatKyCongViec extends JPanel {
     private static final Color MAU_CHU_CHINH = new Color(30, 41, 59);
     private static final Color MAU_CHU_PHU = new Color(100, 116, 139);
     private static final Color MAU_VIEN = new Color(226, 232, 240);
-    private static final Color MAU_CAM_CHU_DAO = new Color(234, 106, 31);
-    private static final Color MAU_CAM_HOVER = new Color(244, 124, 48);
     private static final Color MAU_XANH_LA = new Color(16, 185, 129);
     private static final Color MAU_XANH_LA_CHU = new Color(21, 128, 61);
     private static final Color MAU_DO = new Color(225, 29, 72);
@@ -156,7 +150,7 @@ public class KyThuatVienManHinhNhatKyCongViec extends JPanel {
     }
 
     /**
-     * Header hiển thị: "🕒 LỊCH SỬ CA SỬA HOÀN TẤT" + Nút Làm mới + Nút Xuất báo cáo
+     * Header hiển thị: "🕒 LỊCH SỬ CA SỬA HOÀN TẤT" + Nút Làm mới
      */
     private JPanel taoHeaderPanel() {
         JPanel header = new JPanel(new BorderLayout());
@@ -200,29 +194,7 @@ public class KyThuatVienManHinhNhatKyCongViec extends JPanel {
         btnLamMoi.setPreferredSize(new Dimension(100, 34));
         btnLamMoi.addActionListener(e -> taiLaiDuLieu());
 
-        // Nút Xuất báo cáo (Màu cam)
-        JButton btnXuatBaoCao = new JButton("Xuất báo cáo", IconUtil.layIcon("excel.png", 14, 14, Color.WHITE)) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(getModel().isRollover() ? MAU_CAM_HOVER : MAU_CAM_CHU_DAO);
-                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), getHeight(), 8, 8));
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        btnXuatBaoCao.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btnXuatBaoCao.setForeground(Color.WHITE);
-        btnXuatBaoCao.setFocusPainted(false);
-        btnXuatBaoCao.setBorderPainted(false);
-        btnXuatBaoCao.setContentAreaFilled(false);
-        btnXuatBaoCao.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btnXuatBaoCao.setPreferredSize(new Dimension(135, 34));
-        btnXuatBaoCao.addActionListener(e -> xuLyXuatBaoCao());
-
         pnlNut.add(btnLamMoi);
-        pnlNut.add(btnXuatBaoCao);
 
         header.add(pnlTieuDe, BorderLayout.WEST);
         header.add(pnlNut, BorderLayout.EAST);
@@ -288,7 +260,7 @@ public class KyThuatVienManHinhNhatKyCongViec extends JPanel {
                     g2.setFont(getFont().deriveFont(Font.ITALIC));
                     Insets insets = getInsets();
                     FontMetrics fm = g2.getFontMetrics();
-                    g2.drawString("🔍 Tìm theo Biển số xe, Mã phiếu, Hạng mục...", insets.left + 4, (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
+                    g2.drawString("Tìm theo Biển số xe, Mã phiếu, Hạng mục...", insets.left + 4, (getHeight() + fm.getAscent() - fm.getDescent()) / 2);
                     g2.dispose();
                 }
             }
@@ -633,53 +605,6 @@ public class KyThuatVienManHinhNhatKyCongViec extends JPanel {
                     thoiGian,
                     "Hoàn thành"
             });
-        }
-    }
-
-    /**
-     * Xuất báo cáo danh sách ca sửa hoàn tất ra file CSV
-     */
-    private void xuLyXuatBaoCao() {
-        String maNhanVien = (taiKhoanDangNhap != null && taiKhoanDangNhap.getMaNhanVien() != null)
-                ? taiKhoanDangNhap.getMaNhanVien().getMaNhanVien()
-                : null;
-        String tuKhoa = (txtTimKiem != null) ? txtTimKiem.getText().trim() : "";
-        List<PhieuPhanCong> dsXuat = phieuPhanCongBUS.layNhatKyHoanThanhPhanTrang(
-                maNhanVien, tuKhoa, ngayTu, ngayDen, 1, Integer.MAX_VALUE);
-        if (dsXuat.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Không có dữ liệu ca sửa nào để xuất báo cáo!", "Thông báo", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        try {
-            File thuMuc = new File("exports");
-            if (!thuMuc.exists()) {
-                thuMuc.mkdirs();
-            }
-            String tenFile = "exports/BaoCao_LichSuCaSua_" + LocalDate.now().toString() + ".csv";
-            try (PrintWriter pw = new PrintWriter(tenFile, StandardCharsets.UTF_8)) {
-                pw.println("\uFEFFSTT,Mã phân công,Biển số xe,Dòng xe,Hạng mục thi công,Thời gian hoàn thành,Trạng thái");
-                int stt = 1;
-                for (PhieuPhanCong ppc : dsXuat) {
-                    String bienSo = (ppc.layPhieuTiepNhan() != null && ppc.layPhieuTiepNhan().getPhuongTien() != null)
-                            ? ppc.layPhieuTiepNhan().getPhuongTien().getBienSoXe() : "-";
-                    String dongXe = (ppc.layPhieuTiepNhan() != null && ppc.layPhieuTiepNhan().getPhuongTien() != null && ppc.layPhieuTiepNhan().getPhuongTien().getMauXe() != null)
-                            ? ppc.layPhieuTiepNhan().getPhuongTien().getMauXe() : "-";
-                    String hangMuc = (ppc.getChiTietBaoGia() != null && ppc.getChiTietBaoGia().getDichVu() != null)
-                            ? ppc.getChiTietBaoGia().getDichVu().getTenDichVu() : "-";
-                    String thoiGian = (ppc.getThoiGianHoanThanh() != null)
-                            ? ppc.getThoiGianHoanThanh().format(DINH_DANG_GIO_NGAY) : "-";
-
-                    pw.printf("%d,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"%n",
-                            stt++, ppc.getMaPhanCong(), bienSo, dongXe, hangMuc, thoiGian, "Hoàn thành");
-                }
-            }
-
-            JOptionPane.showMessageDialog(this,
-                    "✓ Xuất báo cáo lịch sử ca sửa hoàn tất thành công!\nĐường dẫn file: " + tenFile,
-                    "Xuất báo cáo thành công", JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Lỗi khi xuất báo cáo: " + ex.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
         }
     }
 
