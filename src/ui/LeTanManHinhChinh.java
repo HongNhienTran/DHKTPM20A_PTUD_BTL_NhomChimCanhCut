@@ -11,6 +11,7 @@ import entity.TaiKhoan;
 import enums.TrangThaiPhieuTiepNhan;
 import enums.TrangThaiThanhToan;
 import util.IconUtil;
+import util.WebHelpUtil;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -164,6 +165,7 @@ public class LeTanManHinhChinh extends JFrame {
         gocPanel.add(thanhHeader, BorderLayout.NORTH);
         gocPanel.add(vungNoiDungChinh, BorderLayout.CENTER);
         setContentPane(gocPanel);
+        WebHelpUtil.ganPhimTatF1(this);
     }
 
     private JPanel taoThanhHeader() {
@@ -224,7 +226,7 @@ public class LeTanManHinhChinh extends JFrame {
 
         // Nút ! (Hướng dẫn sử dụng) đặt ngay kế bên danh mục cuối giống màn hình Quản lý
         NutHuongDanSuDung btnHDSD = new NutHuongDanSuDung();
-        btnHDSD.addActionListener(e -> moHopThoaiHuongDanSuDung());
+        btnHDSD.addActionListener(e -> WebHelpUtil.moHuongDan(this));
         cumTraiVaMenu.add(btnHDSD);
 
         // Ánh xạ màn hình con về nút nhóm cha

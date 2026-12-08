@@ -17,6 +17,7 @@ import enums.TrangThaiPhieuTiepNhan;
 import enums.TrangThaiSua;
 import util.ChonNgayLichUtil;
 import util.IconUtil;
+import util.WebHelpUtil;
 
 import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
@@ -205,6 +206,7 @@ public class KyThuatVienManHinhChinh extends JFrame {
         gocPanel.add(thanhHeader, BorderLayout.NORTH);
         gocPanel.add(vungNoiDungChinh, BorderLayout.CENTER);
         setContentPane(gocPanel);
+        WebHelpUtil.ganPhimTatF1(this);
     }
 
     private JPanel taoThanhHeader() {
@@ -248,7 +250,7 @@ public class KyThuatVienManHinhChinh extends JFrame {
 
         // Nút ! (HDSD) đặt ngay kế bên danh mục cuối cùng trên Header
         NutHuongDanSuDung btnHDSD = new NutHuongDanSuDung();
-        btnHDSD.addActionListener(e -> moHopThoaiHuongDanSuDung());
+        btnHDSD.addActionListener(e -> WebHelpUtil.moHuongDan(this));
         cumTraiVaMenu.add(btnHDSD);
 
         mapManHinhThuocNhom.put(MAN_PHIEU_PHAN_CONG, btnCaSuaPhanCong);
