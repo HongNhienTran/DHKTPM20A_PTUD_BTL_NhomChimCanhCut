@@ -355,6 +355,7 @@ public class LeTanManHinhTiepNhan extends JPanel {
 
         // 3. Thanh phân trang dùng chung
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "phiếu tiếp nhận", trang -> taiTrangTiepNhan());
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng phiếu nào trong bảng để xem chi tiết (hoặc chuột phải để thao tác).");
         the.add(thanhPhanTrang, BorderLayout.SOUTH);
         return the;
     }

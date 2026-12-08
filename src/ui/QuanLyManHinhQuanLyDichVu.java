@@ -347,6 +347,7 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
         ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangDichVu, KICH_THUOC_TRANG);
 
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "dịch vụ", trang -> taiTrangDichVu());
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng dịch vụ nào trong bảng để xem & chỉnh sửa (hoặc chuột phải để thao tác).");
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);

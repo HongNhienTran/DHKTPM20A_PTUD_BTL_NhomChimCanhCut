@@ -110,6 +110,24 @@ public class ThanhPhanTrang extends JPanel {
         }
     }
 
+    public void setGoiY(String noiDung) {
+        if (noiDung == null || noiDung.isBlank()) {
+            return;
+        }
+        JPanel dongGoiY = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 2));
+        dongGoiY.setOpaque(false);
+        dongGoiY.setBorder(new EmptyBorder(4, 0, 0, 0));
+        JLabel lblGoiY = new JLabel(
+                " " + noiDung.trim(),
+                IconUtil.layIcon("help.png", 14, 14, MAU_CHU_PHU),
+                SwingConstants.LEFT
+        );
+        lblGoiY.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        lblGoiY.setForeground(MAU_CHU_PHU);
+        dongGoiY.add(lblGoiY);
+        add(dongGoiY, BorderLayout.SOUTH);
+    }
+
     public int getTrangHienTai() {
         return trangHienTai;
     }

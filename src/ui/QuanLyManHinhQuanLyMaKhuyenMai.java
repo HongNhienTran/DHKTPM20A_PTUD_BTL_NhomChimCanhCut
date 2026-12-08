@@ -378,6 +378,7 @@ public class QuanLyManHinhQuanLyMaKhuyenMai extends JPanel {
         ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangKhuyenMai, KICH_THUOC_TRANG);
 
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "mã khuyến mãi", trang -> taiTrangKhuyenMai());
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng mã khuyến mãi nào trong bảng để xem & chỉnh sửa (hoặc chuột phải để thao tác).");
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);

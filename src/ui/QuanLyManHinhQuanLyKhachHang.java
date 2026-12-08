@@ -390,6 +390,7 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
         ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangKhachHang, KICH_THUOC_TRANG);
 
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "khách hàng", trang -> taiTrangKhachHang());
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng khách hàng nào trong bảng để xem danh sách phương tiện sở hữu (hoặc chuột phải để thao tác).");
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);

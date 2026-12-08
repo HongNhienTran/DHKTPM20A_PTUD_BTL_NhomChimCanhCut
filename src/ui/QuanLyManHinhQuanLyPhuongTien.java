@@ -468,6 +468,7 @@ public class QuanLyManHinhQuanLyPhuongTien extends JPanel {
         ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangPhuongTien, KICH_THUOC_TRANG);
 
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "phương tiện", trang -> taiTrangPhuongTien(null));
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng phương tiện nào trong bảng để xem chi tiết & lịch sử sửa chữa (hoặc chuột phải để thao tác).");
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);

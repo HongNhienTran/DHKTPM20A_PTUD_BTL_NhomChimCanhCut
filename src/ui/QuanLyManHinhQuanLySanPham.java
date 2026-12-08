@@ -399,6 +399,7 @@ public class QuanLyManHinhQuanLySanPham extends JPanel {
         ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangSanPham, KICH_THUOC_TRANG);
 
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "sản phẩm", trang -> taiTrangSanPham());
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng sản phẩm nào trong bảng để xem chi tiết & cập nhật (hoặc chuột phải để thao tác).");
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);

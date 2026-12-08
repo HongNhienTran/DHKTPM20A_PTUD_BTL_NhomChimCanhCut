@@ -504,6 +504,7 @@ public class QuanLyManHinhQuanLyHoaDon extends JPanel {
         ThanhPhanTrang.caiDatBangCoDinh(cuonBang, bangHoaDon, KICH_THUOC_TRANG);
 
         thanhPhanTrang = new ThanhPhanTrang(KICH_THUOC_TRANG, "hóa đơn", trang -> taiTrangHoaDon());
+        thanhPhanTrang.setGoiY("Gợi ý: Bấm đúp (Double-click) vào bất kỳ dòng hóa đơn nào hoặc bấm nút \"In\" để xem chi tiết & in hóa đơn.");
 
         the.add(dauThe, BorderLayout.NORTH);
         the.add(cuonBang, BorderLayout.CENTER);
