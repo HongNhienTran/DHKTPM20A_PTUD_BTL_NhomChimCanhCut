@@ -630,8 +630,8 @@ public class QuanLyManHinhQuanLyMaKhuyenMai extends JPanel {
         cboChonLoaiGiam.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         cboChonLoaiGiam.setPreferredSize(new Dimension(145, 34));
 
-        JSpinner spnMucGiam = new JSpinner(new SpinnerNumberModel(30_000.0, 0.0, 1_000_000_000.0, 5_000.0));
-        JSpinner spnDonToiThieu = new JSpinner(new SpinnerNumberModel(200_000.0, 0.0, 1_000_000_000.0, 50_000.0));
+        JSpinner spnMucGiam = new JSpinner(new SpinnerNumberModel(Double.valueOf(30_000.0), null, null, Double.valueOf(5_000.0)));
+        JSpinner spnDonToiThieu = new JSpinner(new SpinnerNumberModel(Double.valueOf(200_000.0), null, null, Double.valueOf(50_000.0)));
         dinhDangSpinnerSo(spnMucGiam, "#,##0.##");
         dinhDangSpinnerSo(spnDonToiThieu, "#,##0");
 
@@ -745,14 +745,26 @@ public class QuanLyManHinhQuanLyMaKhuyenMai extends JPanel {
                 );
 
                 if (laChinhSua) {
-                    if (maKhuyenMaiBUS.capNhatMaKhuyenMai(duLieuLuu)) {
-                        lamMoiDuLieu();
-                        dialog.dispose();
+                    int yn=JOptionPane.showConfirmDialog(this,"Xác nhận cập nhật khuyến mãi?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                    if(yn==JOptionPane.YES_OPTION) {
+                        if (maKhuyenMaiBUS.capNhatMaKhuyenMai(duLieuLuu)) {
+                            JOptionPane.showMessageDialog(this,
+                                    "Sửa khuyến mãi '" + ma + "' thành công!",
+                                    "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                            lamMoiDuLieu();
+                            dialog.dispose();
+                        }
                     }
                 } else {
-                    if (maKhuyenMaiBUS.themMaKhuyenMai(duLieuLuu)) {
-                        lamMoiDuLieu();
-                        dialog.dispose();
+                    int yn=JOptionPane.showConfirmDialog(this,"Xác nhận thêm khuyến mãi?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                    if(yn==JOptionPane.YES_OPTION) {
+                        if (maKhuyenMaiBUS.themMaKhuyenMai(duLieuLuu)) {
+                            JOptionPane.showMessageDialog(this,
+                                    "Thêm khuyến mãi mới '" + ma + "' thành công!",
+                                    "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                            lamMoiDuLieu();
+                            dialog.dispose();
+                        }
                     }
                 }
             } catch (Exception ex) {

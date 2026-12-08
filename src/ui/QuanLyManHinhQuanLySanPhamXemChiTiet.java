@@ -807,13 +807,15 @@ public class QuanLyManHinhQuanLySanPhamXemChiTiet extends JDialog {
             sanPham.setSoLuongTonToiThieu(tonMin);
             sanPham.setTrangThai(dangBan);
             sanPham.setAnhSanPham(duongDanAnhHienTai);
-
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận cập nhật sản phẩm?","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
             if (sanPhamBUS.capNhatSanPham(sanPham)) {
                 daCapNhat = true;
                 JOptionPane.showMessageDialog(this,
                         "Cập nhật thông tin sản phẩm [" + sanPham.getMaSanPham() + "] thành công!",
                         "Thành công", JOptionPane.INFORMATION_MESSAGE);
                 dispose();
+            }
             } else {
                 JOptionPane.showMessageDialog(this,
                         "Không thể cập nhật sản phẩm. Vui lòng kiểm tra lại kết nối CSDL!",
@@ -849,12 +851,18 @@ public class QuanLyManHinhQuanLySanPhamXemChiTiet extends JDialog {
             File f = chooser.getSelectedFile();
             String path = f.getAbsolutePath();
             String root = new File("").getAbsolutePath();
-            if (path.startsWith(root)) {
-                path = path.substring(root.length());
-                if (path.startsWith(File.separator)) {
-                    path = path.substring(1);
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận sửa ảnh sản phẩm","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
+                if (path.startsWith(root)) {
+                    path = path.substring(root.length());
+                    if (path.startsWith(File.separator)) {
+                        path = path.substring(1);
+                    }
+                    path = path.replace('\\', '/');
                 }
-                path = path.replace('\\', '/');
+                JOptionPane.showMessageDialog(this,
+                        "Sửa ảnh sản phẩm '" + txtMaSP.getText() + "' thành công!",
+                        "Thành công", JOptionPane.INFORMATION_MESSAGE);
             }
             duongDanAnhHienTai = path;
             capNhatAnhHienThi(duongDanAnhHienTai);

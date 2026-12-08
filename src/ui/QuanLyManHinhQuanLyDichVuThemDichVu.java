@@ -236,14 +236,15 @@ public class QuanLyManHinhQuanLyDichVuThemDichVu extends JDialog {
                 dichVuHienTai.setDonGia(donGia);
                 dichVuHienTai.setThueVAT(vat);
                 dichVuHienTai.setTrangThai(dangApDung);
-
+                int yn=JOptionPane.showConfirmDialog(this,"Xác nhận cập nhật dịch vụ?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                if(yn==JOptionPane.YES_OPTION){
                 if (dichVuBUS.capNhatDichVu(dichVuHienTai)) {
                     daLuuThanhCong = true;
                     JOptionPane.showMessageDialog(this,
                             "Cập nhật dịch vụ '" + ten + "' thành công!",
                             "Thành công", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
-                }
+                }}
             } else {
                 DichVu dvMoi = new DichVu();
                 dvMoi.setTenDichVu(ten);
@@ -251,14 +252,15 @@ public class QuanLyManHinhQuanLyDichVuThemDichVu extends JDialog {
                 dvMoi.setDonGia(donGia);
                 dvMoi.setThueVAT(vat);
                 dvMoi.setTrangThai(dangApDung);
-
+                int yn=JOptionPane.showConfirmDialog(this,"Xác nhận thêm dịch vụ?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                if(yn==JOptionPane.YES_OPTION){
                 if (dichVuBUS.themDichVu(dvMoi)) {
                     daLuuThanhCong = true;
                     JOptionPane.showMessageDialog(this,
                             "Thêm dịch vụ mới '" + ten + "' thành công!",
                             "Thành công", JOptionPane.INFORMATION_MESSAGE);
                     dispose();
-                }
+                }}
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),

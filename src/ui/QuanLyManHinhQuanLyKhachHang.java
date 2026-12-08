@@ -806,13 +806,15 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
             khMoi.setSoDienThoai(sdt);
             khMoi.setDiaChi(diaChi);
             khMoi.setGioiTinh(gioiTinh);
-
-            if (khachHangBUS.themKhachHang(khMoi)) {
-                this.khachHangDangChon = khMoi;
-                lamMoiDuLieu();
-                JOptionPane.showMessageDialog(this,
-                        "Đã thêm hồ sơ khách hàng [" + khMoi.getHoTen() + "] thành công!",
-                        "Thành công", JOptionPane.INFORMATION_MESSAGE);
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận thêm khách hàng?","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
+                if (khachHangBUS.themKhachHang(khMoi)) {
+                    this.khachHangDangChon = khMoi;
+                    lamMoiDuLieu();
+                    JOptionPane.showMessageDialog(this,
+                            "Đã thêm hồ sơ khách hàng [" + khMoi.getHoTen() + "] thành công!",
+                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                }
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),
@@ -846,12 +848,14 @@ public class QuanLyManHinhQuanLyKhachHang extends JPanel {
             khachHangDangChon.setSoDienThoai(sdt);
             khachHangDangChon.setDiaChi(diaChi);
             khachHangDangChon.setGioiTinh(gioiTinh);
-
-            if (khachHangBUS.capNhatKhachHang(khachHangDangChon)) {
-                lamMoiDuLieu();
-                JOptionPane.showMessageDialog(this,
-                        "Đã cập nhật thông tin khách hàng [" + hoTen + "] thành công!",
-                        "Cập nhật thành công", JOptionPane.INFORMATION_MESSAGE);
+            int yn=JOptionPane.showConfirmDialog(this,"Xác nhận cập nhật khách hàng?","Xác nhận",JOptionPane.YES_NO_OPTION);
+            if(yn==JOptionPane.YES_OPTION) {
+                if (khachHangBUS.capNhatKhachHang(khachHangDangChon)) {
+                    lamMoiDuLieu();
+                    JOptionPane.showMessageDialog(this,
+                            "Đã cập nhật thông tin khách hàng [" + hoTen + "] thành công!",
+                            "Cập nhật thành công", JOptionPane.INFORMATION_MESSAGE);
+                }
             }
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(),

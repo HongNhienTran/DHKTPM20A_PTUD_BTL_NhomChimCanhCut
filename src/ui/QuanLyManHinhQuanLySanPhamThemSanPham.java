@@ -431,13 +431,15 @@ public class QuanLyManHinhQuanLySanPhamThemSanPham extends JDialog {
                 sanPhamHienTai.setSoLuongTonToiThieu(tonMin);
                 sanPhamHienTai.setTrangThai(dangBan);
                 sanPhamHienTai.setAnhSanPham(duongDanAnhDaChon);
-
-                if (sanPhamBUS.capNhatSanPham(sanPhamHienTai)) {
-                    daLuuThanhCong = true;
-                    JOptionPane.showMessageDialog(this,
-                            "Cập nhật sản phẩm '" + tenSP + "' thành công!",
-                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
-                    dispose();
+                int yn=JOptionPane.showConfirmDialog(this,"Xác nhận sửa sản phẩm?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                if(yn==JOptionPane.YES_OPTION) {
+                    if (sanPhamBUS.capNhatSanPham(sanPhamHienTai)) {
+                        daLuuThanhCong = true;
+                        JOptionPane.showMessageDialog(this,
+                                "Cập nhật sản phẩm '" + tenSP + "' thành công!",
+                                "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                        dispose();
+                    }
                 }
             } else {
                 SanPham spMoi = new SanPham();
@@ -451,13 +453,15 @@ public class QuanLyManHinhQuanLySanPhamThemSanPham extends JDialog {
                 spMoi.setSoLuongTonToiThieu(tonMin);
                 spMoi.setTrangThai(dangBan);
                 spMoi.setAnhSanPham(duongDanAnhDaChon);
-
-                if (sanPhamBUS.themSanPham(spMoi)) {
-                    daLuuThanhCong = true;
-                    JOptionPane.showMessageDialog(this,
-                            "Thêm sản phẩm mới '" + tenSP + "' thành công!",
-                            "Thành công", JOptionPane.INFORMATION_MESSAGE);
-                    dispose();
+                int yn=JOptionPane.showConfirmDialog(this,"Xác nhận thêm sản phẩm?","Xác nhận",JOptionPane.YES_NO_OPTION);
+                if(yn==JOptionPane.YES_OPTION) {
+                    if (sanPhamBUS.themSanPham(spMoi)) {
+                        daLuuThanhCong = true;
+                        JOptionPane.showMessageDialog(this,
+                                "Thêm sản phẩm mới '" + tenSP + "' thành công!",
+                                "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                        dispose();
+                    }
                 }
             }
         } catch (Exception ex) {

@@ -91,6 +91,9 @@ public class MaKhuyenMai {
         if (giaTriToiThieuApDung < 0) {
             throw new IllegalArgumentException("Giá trị tối thiểu áp dụng không được âm");
         }
+        if(loaiGiam.equals(LoaiGiamGia.SO_TIEN) && giaTriGiam > giaTriToiThieuApDung){
+            throw new IllegalArgumentException("Giá trị giảm không được lớn hơn giá trị áp dụng tối thiểu");
+        }
         this.giaTriToiThieuApDung = giaTriToiThieuApDung;
     }
 
