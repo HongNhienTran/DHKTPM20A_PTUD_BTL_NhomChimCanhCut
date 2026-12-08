@@ -569,8 +569,8 @@ public class QuanLyManHinhQuanLyDichVu extends JPanel {
         cuonMoTa.setBorder(BorderFactory.createLineBorder(MAU_VIEN_THE, 1, true));
         cuonMoTa.setPreferredSize(new Dimension(380, 110));
 
-        JSpinner spnDonGia = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 10_000.0));
-        JSpinner spnThueVAT = new JSpinner(new SpinnerNumberModel(10.0, 0.0, 100.0, 0.5));
+        JSpinner spnDonGia = new JSpinner(new SpinnerNumberModel(0.0, null, 1_000_000_000.0, 10_000.0));
+        JSpinner spnThueVAT = new JSpinner(new SpinnerNumberModel(10.0, null, 100.0, 0.5));
         dinhDangSpinnerSo(spnDonGia, "#,##0");
         dinhDangSpinnerSo(spnThueVAT, "#0.0");
 

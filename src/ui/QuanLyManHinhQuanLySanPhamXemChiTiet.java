@@ -392,9 +392,9 @@ public class QuanLyManHinhQuanLySanPhamXemChiTiet extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(6, 6, 6, 6);
 
-        spnGiaNhap = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 2_000_000_000.0, 10_000.0));
-        spnDonGiaBan = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 2_000_000_000.0, 10_000.0));
-        spnThueVAT = new JSpinner(new SpinnerNumberModel(8.0, 0.0, 100.0, 1.0));
+        spnGiaNhap = new JSpinner(new SpinnerNumberModel(0.0, null, 2_000_000_000.0, 10_000.0));
+        spnDonGiaBan = new JSpinner(new SpinnerNumberModel(0.0, null, 2_000_000_000.0, 10_000.0));
+        spnThueVAT = new JSpinner(new SpinnerNumberModel(8.0, null, 100.0, 1.0));
 
         dinhDangSpinnerTien(spnGiaNhap);
         dinhDangSpinnerTien(spnDonGiaBan);
@@ -464,8 +464,8 @@ public class QuanLyManHinhQuanLySanPhamXemChiTiet extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(6, 6, 6, 6);
 
-        spnSoLuongTon = new JSpinner(new SpinnerNumberModel(0, 0, 1_000_000, 1));
-        spnTonToiThieu = new JSpinner(new SpinnerNumberModel(5, 0, 1_000_000, 1));
+        spnSoLuongTon = new JSpinner(new SpinnerNumberModel(0, null, 1_000_000, 1));
+        spnTonToiThieu = new JSpinner(new SpinnerNumberModel(5, null, 1_000_000, 1));
 
         dinhDangSpinnerSoLuong(spnSoLuongTon);
         dinhDangSpinnerSoLuong(spnTonToiThieu);

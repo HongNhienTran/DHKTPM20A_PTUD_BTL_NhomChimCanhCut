@@ -275,11 +275,11 @@ public class QuanLyManHinhQuanLySanPhamThemSanPham extends JDialog {
         cboDonViTinh.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         cboDonViTinh.setPreferredSize(new Dimension(140, 36));
 
-        spnGiaNhap     = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 10_000.0));
-        spnDonGiaBan   = new JSpinner(new SpinnerNumberModel(0.0, 0.0, 1_000_000_000.0, 10_000.0));
-        spnThueVAT     = new JSpinner(new SpinnerNumberModel(8.0, 0.0, 100.0, 1.0));
-        spnSoLuongTon  = new JSpinner(new SpinnerNumberModel(0, 0, 1_000_000, 1));
-        spnTonToiThieu = new JSpinner(new SpinnerNumberModel(5, 0, 1_000_000, 1));
+        spnGiaNhap     = new JSpinner(new SpinnerNumberModel(0.0, null, 1_000_000_000.0, 10_000.0));
+        spnDonGiaBan   = new JSpinner(new SpinnerNumberModel(0.0, null, 1_000_000_000.0, 10_000.0));
+        spnThueVAT     = new JSpinner(new SpinnerNumberModel(8.0, null, 100.0, 1.0));
+        spnSoLuongTon  = new JSpinner(new SpinnerNumberModel(0, null, 1_000_000, 1));
+        spnTonToiThieu = new JSpinner(new SpinnerNumberModel(5, null, 1_000_000, 1));
 
         dinhDangSpinnerSo(spnGiaNhap, "#,##0");
         dinhDangSpinnerSo(spnDonGiaBan, "#,##0");

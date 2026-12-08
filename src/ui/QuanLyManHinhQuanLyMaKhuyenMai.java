@@ -657,7 +657,7 @@ public class QuanLyManHinhQuanLyMaKhuyenMai extends JPanel {
         chkGioiHanLuot.setFont(new Font("Segoe UI", Font.PLAIN, 12));
         chkGioiHanLuot.setForeground(MAU_CHU_CHINH);
 
-        JSpinner spnLuotDung = new JSpinner(new SpinnerNumberModel(100, 0, 1_000_000, 10));
+        JSpinner spnLuotDung = new JSpinner(new SpinnerNumberModel(100, null, 1_000_000, 10));
         dinhDangSpinnerSo(spnLuotDung, "#,##0");
         chkGioiHanLuot.addActionListener(e -> spnLuotDung.setEnabled(chkGioiHanLuot.isSelected()));
 
