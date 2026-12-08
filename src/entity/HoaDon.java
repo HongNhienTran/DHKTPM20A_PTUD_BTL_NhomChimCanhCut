@@ -106,10 +106,6 @@ public class HoaDon {
         return Math.max(0, tinhTongTienHang() + tinhThue() - tinhTienKhuyenMai());
     }
 
-    public double tinhTongTien() {
-        return tinhTongThanhToan();
-    }
-
     public String getMaHoaDon() {
         return maHoaDon;
     }
